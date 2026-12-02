@@ -6,11 +6,13 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import org.springframework.http.*;
-import org.springframework.mail.SimpleMailMessage;
-import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.web.server.ResponseStatusException;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.SecureRandom;
@@ -23,16 +25,18 @@ import java.util.UUID;
 @RestController
 @RequestMapping("/api/account")
 public class AccountController {
+    private static final Logger log = LoggerFactory.getLogger(AccountController.class);
     private static final String SESSION_USER_ID="GUITARCARE_USER_ID";
+    @Value("${app.public-url:http://localhost:5173}")
+    private String publicAppUrl;
     private final AppUserRepository users;
     private final PasswordResetTokenRepository tokens;
     private final PasswordEncoder encoder;
-    private final JavaMailSender mailSender;
     private final SecureRandom random=new SecureRandom();
 
     public AccountController(AppUserRepository users, PasswordResetTokenRepository tokens,
-            PasswordEncoder encoder, JavaMailSender mailSender) {
-        this.users=users; this.tokens=tokens; this.encoder=encoder; this.mailSender=mailSender;
+            PasswordEncoder encoder) {
+        this.users=users; this.tokens=tokens; this.encoder=encoder;
     }
 
     public record ProfileRequest(@NotBlank @Size(max=120) String fullName) {}
@@ -91,7 +95,7 @@ public class AccountController {
     public ResponseEntity<?> forgotPassword(@Valid @RequestBody ForgotRequest body) {
         String email=body.email().trim().toLowerCase(Locale.ROOT);
         AppUser user=users.findByEmail(email).orElse(null);
-        // Always return the same response to avoid revealing whether an email is registered.
+        // Keep the same response for known and unknown emails to avoid account enumeration.
         if(user!=null) {
             try {
                 byte[] bytes=new byte[32]; random.nextBytes(bytes);
@@ -99,18 +103,22 @@ public class AccountController {
                 String hash=sha256(raw);
                 tokens.deleteByUserId(user.getId());
                 tokens.save(new PasswordResetToken(user.getId(),hash,Instant.now().plusSeconds(30*60)));
-                String url=System.getenv().getOrDefault("APP_PUBLIC_URL","http://localhost:5174")+"/reset-password?token="+raw;
-                SimpleMailMessage mail=new SimpleMailMessage();
-                mail.setTo(user.getEmail());
-                mail.setSubject("GuitarCare password reset");
-                mail.setText("Hello "+user.getFullName()+",\n\nUse this link to reset your GuitarCare password. It expires in 30 minutes and can only be used once:\n\n"+url+"\n\nIf you did not request this, ignore this email.");
-                mailSender.send(mail);
+                String url=publicAppUrl.replaceAll("/+$", "")+"/reset-password?token="+raw;
+                // Development workflow: print the one-time reset URL in the backend terminal.
+                // Do not expose the raw token through the frontend/API response.
+                log.info("\n============================================================\n"
+                        + "GUITARCARE DEVELOPMENT PASSWORD RESET\n"
+                        + "Account: {}\nReset link (valid for 30 minutes, one use):\n{}\n"
+                        + "============================================================\n",
+                        user.getEmail(), url);
             } catch(Exception ex) {
-                // Do not reveal account existence or mail infrastructure details to callers.
-                return ResponseEntity.ok(new Message("If an account exists for that email, password reset instructions will be sent."));
+                tokens.deleteByUserId(user.getId());
+                log.error("Could not create development password reset token.", ex);
+                throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR,
+                        "Could not create a password reset link. Please try again.");
             }
         }
-        return ResponseEntity.ok(new Message("If an account exists for that email, password reset instructions will be sent."));
+        return ResponseEntity.ok(new Message("If an account exists for that email, a password reset link has been generated. Check the backend terminal in development."));
     }
 
     @PostMapping("/reset-password")

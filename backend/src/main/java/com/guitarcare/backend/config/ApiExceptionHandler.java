@@ -6,6 +6,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.server.ResponseStatusException;
 
 @RestControllerAdvice
 public class ApiExceptionHandler {
@@ -16,6 +17,14 @@ public class ApiExceptionHandler {
                 .map(error -> error.getDefaultMessage() == null ? "Please check the submitted fields." : error.getDefaultMessage())
                 .orElse("Please check the submitted fields.");
         return ResponseEntity.badRequest().body(new MessageResponse(message));
+    }
+
+    @ExceptionHandler(ResponseStatusException.class)
+    public ResponseEntity<MessageResponse> handleResponseStatus(ResponseStatusException exception) {
+        String message = exception.getReason() == null
+                ? "The request could not be completed."
+                : exception.getReason();
+        return ResponseEntity.status(exception.getStatusCode()).body(new MessageResponse(message));
     }
 
     @ExceptionHandler(Exception.class)

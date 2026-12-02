@@ -80,7 +80,22 @@ npm run dev
 
 Open the local URL printed by Vite (normally `http://localhost:5173`). The Vite development server proxies `/api` to the backend.
 
-### Optional Cloudinary configuration
+### Password recovery (Forgot Password)
+
+Password recovery sends a one-time reset link by email. Configure SMTP on the backend before testing this feature. For Gmail, use a Google App Password (not your normal account password) with 2-Step Verification enabled:
+
+```powershell
+$env:MAIL_HOST = "smtp.gmail.com"
+$env:MAIL_PORT = "587"
+$env:MAIL_USERNAME = "your-guitarcare-email@gmail.com"
+$secure = Read-Host "Gmail App Password" -AsSecureString
+$env:MAIL_PASSWORD = [System.Net.NetworkCredential]::new("", $secure).Password
+$env:APP_PUBLIC_URL = "http://localhost:5173"
+```
+
+Restart the backend after setting these variables. The reset link expires after 30 minutes and can only be used once. If SMTP delivery fails, the API returns an error instead of displaying a false success message. The public URL must match the frontend address shown by Vite.
+
+## Optional Cloudinary configuration
 
 Set these values in `frontend/.env` using your own Cloudinary account and an unsigned upload preset:
 
@@ -121,3 +136,8 @@ These commands should be run in the configured development environment. External
 - Do not commit `.env` files, database passwords, email app passwords, tokens, or private API keys.
 - Use a rotated database password if an earlier credential was exposed.
 - Each user can access only their own guitar and associated maintenance/schedule records through the authenticated session.
+
+
+### Development password reset (no email required)
+
+For local development, Forgot Password generates a one-time reset link and prints it in the Spring Boot backend terminal. Enter the registered email in the app, click **Send Reset Link**, then copy the URL from the backend terminal into your browser. The link expires after 30 minutes and can only be used once. This console delivery is for development only; configure an email provider before production deployment.
