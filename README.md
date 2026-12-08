@@ -1,143 +1,148 @@
-# GuitarCare — Guitar Maintenance and Service Tracking System
+# GuitarCare
 
-GuitarCare is a web application for guitar owners to organize their instruments, record maintenance activities, review service history, and plan upcoming maintenance.
+GuitarCare helps guitar owners keep track of their instruments. You can record each setup, string change, cleaning and repair, view each guitar's service history, and schedule upcoming maintenance with Google Calendar.
 
-## Technology
+| Layer | Technology |
+|---|---|
+| Frontend | React 19, Vite 6, React Router 7, Axios, lucide-react |
+| Backend | Java 21, Spring Boot 4.1, Spring Security, Spring Data JPA, Bean Validation |
+| Database | Supabase PostgreSQL (session pooler) |
+| External system 1 | **Cloudinary**: signed image uploads from the backend, with local-storage fallback |
+| External system 2 | **Google Calendar**: OAuth 2.0 + Calendar API v3 from the backend, with a pre-filled event-link fallback |
+| Tests | JUnit 5, Spring Boot Test, MockMvc, MockRestServiceServer, H2 (in-memory) |
 
-- Frontend: React 19, Vite, React Router, Axios
-- Backend: Java 21, Spring Boot, Spring Data JPA, Spring Security
-- Database: Supabase PostgreSQL
-- Optional photo storage: Cloudinary unsigned image upload
-- Calendar handoff: Google Calendar event-template link (not OAuth/API synchronization)
+---
 
-## Implemented functionality in this source package
+## 1. Quick start
 
-### Accounts
-- Registration and login using the backend session.
-- Logout and protected frontend routes.
-- BCrypt password hashing in the backend.
-- Profile and password-management screens are present from the earlier increments; verify the configured email/reset workflow in your environment before claiming it as fully operational.
+### Prerequisites
+- Java 21, Node.js 20+ and npm
+- A Supabase project with the migrations in `supabase/migrations/` applied (in filename order)
 
-### Guitar and maintenance core
-- Create, list, update, and delete guitars owned by the signed-in user.
-- Create, view, edit, and delete maintenance activities for a selected guitar.
-- View a guitar's maintenance history.
-- Create, list, edit, update status, and delete future maintenance schedules.
-- View upcoming schedules/reminder data for the next 30 days.
-- Optional photo upload for guitar and maintenance records when Cloudinary is configured.
-- Open a Google Calendar event template for a schedule.
-
-## Important integration status
-
-- Cloudinary uploads require a Cloudinary cloud name and unsigned upload preset in the frontend environment.
-- The Google Calendar action opens a pre-filled event template. OAuth-based automatic synchronization with Google Calendar is not implemented in this package.
-- Maintenance records and schedules support create, read, update, and delete through the UI and owner-scoped backend endpoints.
-- The Increment 3 report documents external integrations and workflows that still require configuration or verification. Do not describe them as completed until implemented and verified.
-
-## Requirements
-
-- Java 21
-- Node.js 20 or newer
-- npm
-- Supabase PostgreSQL project
-
-## Database setup
-
-Apply the SQL migrations in `supabase/migrations/` to your Supabase project in filename order:
-
-1. `20261119000100_create_app_users.sql`
-2. `20261124000100_create_password_reset_tokens.sql`
-3. `20261126000100_create_guitarcare_core.sql`
-
-You can run them using the Supabase SQL Editor. Keep database credentials on the backend only. Never place the database password or service-role key in frontend variables.
-
-## Configure the backend (PowerShell)
-
-Copy `backend/.env.example` as a reference; Spring Boot reads the following environment variables from the process environment. From the repository root:
-
+### Backend
 ```powershell
 cd backend
-$env:SUPABASE_DB_URL = "jdbc:postgresql://YOUR_POOLER_HOST:5432/postgres?sslmode=require"
-$env:SUPABASE_DB_USERNAME = "postgres.YOUR_PROJECT_REF"
-$secure = Read-Host "Supabase database password" -AsSecureString
-$env:SUPABASE_DB_PASSWORD = [System.Net.NetworkCredential]::new("", $secure).Password
-./mvnw.cmd spring-boot:run
+Copy-Item .env.example .env      # then edit .env and fill in your real values
+.\mvnw.cmd spring-boot:run       # macOS/Linux: ./mvnw spring-boot:run
 ```
+On startup, Spring Boot loads `backend/.env` automatically through `spring.config.import`. Real environment variables take precedence over it. **`.env` is git-ignored. Never commit it.**
 
-Backend API: `http://localhost:8080`  
-Health check: `http://localhost:8080/api/health`
+- API: `http://localhost:8080`, health check: `http://localhost:8080/api/health`
 
-## Configure and run the frontend
-
-Open a second PowerShell terminal from the repository root:
-
+### Frontend
 ```powershell
 cd frontend
-Copy-Item .env.example .env
 npm install
 npm run dev
 ```
+Open `http://localhost:5173`. Vite proxies `/api` to the backend, so the browser only ever talks to its own origin. The frontend holds **no secrets**.
 
-Open the local URL printed by Vite (normally `http://localhost:5173`). The Vite development server proxies `/api` to the backend.
+---
 
-### Password recovery (Forgot Password)
-
-Password recovery sends a one-time reset link by email. Configure SMTP on the backend before testing this feature. For Gmail, use a Google App Password (not your normal account password) with 2-Step Verification enabled:
-
-```powershell
-$env:MAIL_HOST = "smtp.gmail.com"
-$env:MAIL_PORT = "587"
-$env:MAIL_USERNAME = "your-guitarcare-email@gmail.com"
-$secure = Read-Host "Gmail App Password" -AsSecureString
-$env:MAIL_PASSWORD = [System.Net.NetworkCredential]::new("", $secure).Password
-$env:APP_PUBLIC_URL = "http://localhost:5173"
-```
-
-Restart the backend after setting these variables. The reset link expires after 30 minutes and can only be used once. If SMTP delivery fails, the API returns an error instead of displaying a false success message. The public URL must match the frontend address shown by Vite.
-
-## Optional Cloudinary configuration
-
-Set these values in `frontend/.env` using your own Cloudinary account and an unsigned upload preset:
-
-```env
-VITE_CLOUDINARY_CLOUD_NAME=your_cloud_name
-VITE_CLOUDINARY_UPLOAD_PRESET=your_unsigned_upload_preset
-```
-
-Restart Vite after editing `.env`. Never put private Cloudinary API secrets in frontend variables.
-
-## Build and test
-
-Frontend:
+## 2. Running the backend tests
 
 ```powershell
-cd frontend
-npm install
-npm run build
-npm run lint
+cd backend
+.\mvnw.cmd test          # Windows
+./mvnw test              # macOS / Linux
 ```
 
-Backend (from `backend/`):
+Tests run against an **in-memory H2 database** (`backend/src/test/resources/application.properties`), so they need no Supabase credentials or network access. External systems are simulated with `MockRestServiceServer`.
 
-```powershell
-./mvnw.cmd test
-```
+Current result: **Tests run: 31, Failures: 0, Errors: 0**.
 
-These commands should be run in the configured development environment. External services and credentials are required for full end-to-end verification.
+| Suite | What it covers |
+|---|---|
+| `core/CoreFeatureHardeningTests` (14) | Valid create (201 + DTO), invalid input (400 + field errors), unauthenticated (401), another user's guitar and schedule (404), missing CSRF token (403), double booking (409), duplicate guitar (409), past due date (400), maintenance dated before the purchase date (400), completing a schedule writes a record in one transaction, cascade delete, pagination limits, malformed JSON / bad UUID / external photo URL (400) |
+| `auth/AccountHardeningTests` (5) | BCrypt hashing and no password hash in responses, duplicate email (409), weak password (400), wrong password (401), the session ID stays stable across requests, session for a deleted user (401) |
+| `integration/ExternalIntegrationFailureTests` (8) | Cloudinary 5xx and timeout fall back to local storage, Cloudinary success, non-image bytes rejected, Google Calendar outage returns 503 with a fallback link, token-refresh timeout, revoked access, success |
+| `integration/CalendarEndpointFailureTests` (3) | Calendar sync through the real API returns 503 JSON with `fallbackUrl`, upload works without Cloudinary, upload requires authentication |
+| `BackendApplicationTests` (1) | Spring context starts |
 
-## Documentation
+Frontend checks: `npm run lint` and `npm run build`.
 
-- `docs/Increment-2-Completion-Report.pdf`
-- `docs/Increment-3-Completion-Report.pdf`
-- `docs/Increment-3-Completion-Report.docx` (editable report)
+---
 
-## Security and repository hygiene
+## 3. Configuration (`backend/.env`)
 
-- Do not commit `.env` files, database passwords, email app passwords, tokens, or private API keys.
-- Use a rotated database password if an earlier credential was exposed.
-- Each user can access only their own guitar and associated maintenance/schedule records through the authenticated session.
+| Variable | Required | Purpose |
+|---|---|---|
+| `SUPABASE_DB_URL` / `SUPABASE_DB_USERNAME` / `SUPABASE_DB_PASSWORD` | yes | PostgreSQL session-pooler connection |
+| `APP_PUBLIC_URL` | no (default `http://localhost:5173`) | Used to build links in password-reset emails and OAuth redirects |
+| `CORS_ALLOWED_ORIGINS` | no | Comma-separated list of exact origins (`*` is rejected) |
+| `SESSION_TIMEOUT` | no (default `30m`) | Sessions expire after this much inactivity |
+| `CLOUDINARY_CLOUD_NAME` / `_API_KEY` / `_API_SECRET` | no | Photos are stored locally in `backend/uploads/` when these are not set |
+| `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` / `GOOGLE_REDIRECT_URI` | no | Without them, schedules open as pre-filled Google Calendar links |
+| `MAIL_HOST` / `MAIL_PORT` / `MAIL_USERNAME` / `MAIL_PASSWORD` / `MAIL_FROM` | no | Without SMTP, the password-reset link is printed in the backend log |
 
+### Google Calendar setup (optional)
+1. In Google Cloud Console, enable the **Google Calendar API** and create an **OAuth client ID** of type *Web application*.
+2. Add `http://localhost:5173/api/integrations/google-calendar/callback` as an authorized redirect URI.
+3. Put the client ID and secret in `backend/.env`, then restart the backend.
+4. In the app, open **Schedules** and click **Connect**. After that, **Google Calendar** on a schedule creates the event through the API.
 
-### Development password reset (no email required)
+### Cloudinary setup (optional)
+Copy the cloud name, API key and API secret from the Cloudinary dashboard into `backend/.env`. The backend signs each upload, so the secret never reaches the browser.
 
-For local development, Forgot Password generates a one-time reset link and prints it in the Spring Boot backend terminal. Enter the registered email in the app, click **Send Reset Link**, then copy the URL from the backend terminal into your browser. The link expires after 30 minutes and can only be used once. This console delivery is for development only; configure an email provider before production deployment.
+---
+
+## 4. Hardening summary
+
+**Validation and errors**
+- Bean Validation on every request DTO, with clear messages. Business rules live in the service layer: no double booking, no duplicate guitars, no maintenance dated before the purchase date, no past due dates, and completed or cancelled schedules are locked.
+- A global `@RestControllerAdvice` returns one JSON shape: `{timestamp, status, error, message, path, fieldErrors?, fallbackUrl?}`, using the statuses 400, 401, 403, 404, 405, 409, 413, 415, 500 and 503. Stack traces are never returned.
+
+**Security**
+- Every `/api/**` endpoint requires `ROLE_USER`, enforced both by URL rules and by `@PreAuthorize` on the controllers.
+- Records are owner-scoped: each query filters by the signed-in user. A record that belongs to someone else returns **404**.
+- Passwords are hashed with BCrypt (strength 12).
+- Sessions use HTTP-only cookies, rotate on login and expire after inactivity. When the API answers 401, React redirects to `/login` and shows a "session expired" message.
+- CSRF protection uses a double-submit cookie. CORS allows only exact origins.
+- Responses are DTOs only, so password hashes, owner IDs and OAuth tokens are never serialized.
+
+**Data integrity**
+- Foreign keys with `ON DELETE CASCADE`, check constraints, and unique indexes that prevent double booking at the database level (`supabase/migrations/20261208000100_hardening_constraints.sql`).
+- JPA relationships use `@OnDelete(CASCADE)`. Multi-step operations run in `@Transactional`.
+- List endpoints are paginated, with a page size between 1 and 50.
+- React disables submit buttons while saving and asks for confirmation before every delete.
+
+**External integrations**
+- Both external systems are called **from the backend only**, with a 5 s connect timeout and a 15 s read timeout. Errors are logged.
+- When an external system fails, the user gets a clear message and a fallback: local photo storage, or a pre-filled calendar link.
+- Uploads are checked by both MIME type and magic bytes, and are limited to 5 MB.
+
+---
+
+## 5. API overview
+
+| Method | Path | Notes |
+|---|---|---|
+| POST | `/api/auth/register`, `/api/auth/login`, `/api/auth/logout` | public |
+| GET | `/api/auth/me`, `/api/csrf`, `/api/health` | public |
+| GET/PUT | `/api/account/profile`; POST `/api/account/change-password` | authenticated |
+| POST | `/api/account/forgot-password`, `/api/account/reset-password` | public |
+| GET | `/api/dashboard` | summary counts, upcoming schedules, recent activity |
+| GET/POST | `/api/guitars?page&size&q` | paginated, searchable |
+| GET/PUT/DELETE | `/api/guitars/{id}` | owner-scoped |
+| GET/POST | `/api/guitars/{id}/maintenance` | paginated history |
+| PUT/DELETE | `/api/maintenance/{id}` | |
+| POST | `/api/guitars/{id}/schedules` | |
+| GET | `/api/schedules?status&guitarId&page&size` | |
+| PUT/DELETE | `/api/schedules/{id}`; PATCH `/api/schedules/{id}/status` | completing a schedule also logs a maintenance record |
+| POST | `/api/uploads/image` | multipart; Cloudinary or local fallback |
+| GET/POST/DELETE | `/api/integrations/google-calendar/...` | status, connect, callback, disconnect |
+| POST | `/api/schedules/{id}/calendar` | creates a Google Calendar event (503 + `fallbackUrl` on failure) |
+
+---
+
+## 6. Git workflow
+
+- `main`: stable releases only. No direct commits.
+- `develop`: the integration branch.
+- Work branches are created from `develop` and merged back through pull requests:
+  `hardening/security-validation`, `hardening/integration-resilience`, `test/core-feature-tests`, `fix/iss-02-photo-upload-ui`, `docs/hardening-report`.
+- After the work branches are merged, open a release pull request from `develop` into `main`. Do not delete merged branches.
+
+## 7. Documentation
+- `docs/GuitarCare-Mingoy-Ian Oliver-G01-Hardening.pdf`: Project Hardening Report
+- `docs/Increment-2-Completion-Report.pdf`, `docs/Increment-3-Completion-Report.pdf`
