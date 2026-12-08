@@ -1,18 +1,6 @@
 /* eslint-disable react-refresh/only-export-components */
 import { useEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, Eye, EyeOff, Guitar as GuitarIcon } from "lucide-react";
-import { activityMeta } from "../services/activity";
-
-/** Colored icon + label for a kind of maintenance work. */
-export function ActivityTag({ type, plain = false }) {
-  const { icon: Icon, tone } = activityMeta(type);
-  return (
-    <span className={`act act-${tone}${plain ? " act-plain" : ""}`}>
-      <Icon size={13} strokeWidth={2} aria-hidden="true" />
-      {type}
-    </span>
-  );
-}
 
 export function Spinner({ size = 16, light = false }) {
   return <span className={`spinner${light ? " spinner-light" : ""}`} style={{ width: size, height: size }} aria-hidden="true" />;
@@ -70,9 +58,10 @@ export function StrengthMeter({ password }) {
   );
 }
 
-export function EmptyState({ title, message, action }) {
+export function EmptyState({ icon: Icon = GuitarIcon, title, message, action }) {
   return (
     <div className="empty-state">
+      <div className="empty-art"><span className="empty-ring" /><Icon size={28} strokeWidth={1.6} /></div>
       <h3>{title}</h3>
       {message && <p>{message}</p>}
       {action}
@@ -112,7 +101,7 @@ export function GuitarPhoto({ src, alt, className = "" }) {
   if (!src || state === "error") {
     return (
       <div className={`photo-fallback ${className}`} role="img" aria-label={alt}>
-        <GuitarIcon size={30} strokeWidth={1.25} />
+        <GuitarIcon size={36} strokeWidth={1.3} />
       </div>
     );
   }
