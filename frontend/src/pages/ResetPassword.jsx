@@ -1,10 +1,59 @@
 import { useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
-import { Guitar } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
+import AuthLayout from "../components/AuthLayout";
+import { Field, PasswordInput, Spinner, StrengthMeter } from "../components/ui";
 import authService from "../services/authService";
-import { getApiError } from "../services/api";
-export default function ResetPassword(){
- const [params]=useSearchParams();const nav=useNavigate();const [form,setForm]=useState({newPassword:"",confirmPassword:""});const [error,setError]=useState("");const [busy,setBusy]=useState(false);
- async function submit(e){e.preventDefault();setError("");if(!params.get("token"))return setError("The reset link is missing its token.");if(form.newPassword.length<8)return setError("Password must contain at least 8 characters.");if(form.newPassword!==form.confirmPassword)return setError("Passwords do not match.");setBusy(true);try{await authService.resetPassword({...form,token:params.get("token")});nav("/login",{replace:true})}catch(e){setError(getApiError(e))}finally{setBusy(false)}}
- return <main className="auth-page"><section className="auth-card"><div className="brand-mark"><Guitar size={22}/></div><h1 className="auth-logo">Reset Password</h1><p className="auth-subtitle">Choose a new password for your GuitarCare account.</p><form className="auth-form" onSubmit={submit}>{[["newPassword","New Password"],["confirmPassword","Confirm New Password"]].map(([name,label])=><div className="form-group" key={name}><label htmlFor={name}>{label}</label><input id={name} name={name} type="password" minLength={8} value={form[name]} onChange={e=>setForm({...form,[name]:e.target.value})} required/></div>)}{error&&<p className="error-message">{error}</p>}<button className="auth-button" disabled={busy}>{busy?"Resetting…":"Reset Password"}</button></form><p className="auth-footer"><Link to="/login">Back to Sign In</Link></p></section></main>
+import { getApiError, getFieldErrors } from "../services/api";
+import { validatePassword } from "../services/validation";
+
+export default function ResetPassword() {
+  const [params] = useSearchParams();
+  const navigate = useNavigate();
+  const token = params.get("token");
+  const [form, setForm] = useState({ newPassword: "", confirmPassword: "" });
+  const [errors, setErrors] = useState({});
+  const [error, setError] = useState(token ? "" : "This reset link is missing its token. Request a new link.");
+  const [busy, setBusy] = useState(false);
+
+  async function submit(e) {
+    e.preventDefault();
+    if (busy || !token) return;
+    const next = {};
+    const pw = validatePassword(form.newPassword);
+    if (pw) next.newPassword = pw;
+    if (form.newPassword !== form.confirmPassword) next.confirmPassword = "Passwords do not match.";
+    setErrors(next);
+    if (Object.keys(next).length) return;
+    setBusy(true);
+    setError("");
+    try {
+      const r = await authService.resetPassword({ ...form, token });
+      navigate("/login", { replace: true, state: { notice: r.message } });
+    } catch (err) {
+      setErrors(getFieldErrors(err));
+      setError(getApiError(err));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const set = (name) => (e) => { setForm((f) => ({ ...f, [name]: e.target.value })); setErrors((x) => ({ ...x, [name]: undefined })); };
+
+  return (
+    <AuthLayout title="Choose a new password" subtitle="Pick something strong that you don't use elsewhere."
+      footer={<Link to="/login" className="inline-link"><ArrowLeft size={15} /> Back to sign in</Link>}>
+      {error && <div className="alert alert-error" role="alert"><span>{error} {!token && <Link to="/forgot-password">Request a link</Link>}</span></div>}
+      <form className="form" onSubmit={submit} noValidate>
+        <Field label="New password" htmlFor="newPassword" error={errors.newPassword}>
+          <PasswordInput id="newPassword" autoComplete="new-password" value={form.newPassword} onChange={set("newPassword")} disabled={!token} />
+          <StrengthMeter password={form.newPassword} />
+        </Field>
+        <Field label="Confirm new password" htmlFor="confirmPassword" error={errors.confirmPassword}>
+          <PasswordInput id="confirmPassword" autoComplete="new-password" value={form.confirmPassword} onChange={set("confirmPassword")} disabled={!token} />
+        </Field>
+        <button className="btn btn-primary btn-lg btn-block" disabled={busy || !token}>{busy ? <><Spinner light /> Resetting…</> : "Reset password"}</button>
+      </form>
+    </AuthLayout>
+  );
 }

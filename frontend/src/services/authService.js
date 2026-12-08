@@ -1,31 +1,16 @@
 import api from "./api";
 
 const authService = {
-  async csrf() {
-    const { data } = await api.get("/csrf");
-    return data;
-  },
-  async register(payload) {
-    const { data } = await api.post("/auth/register", payload);
-    return data;
-  },
-  async login(payload) {
-    const { data } = await api.post("/auth/login", payload);
-    return data;
-  },
-  async me() {
-    const { data } = await api.get("/auth/me");
-    return data;
-  },
-  async profile() { const { data } = await api.get("/account/profile"); return data; },
-  async updateProfile(payload) { const { data } = await api.put("/account/profile", payload); return data; },
-  async changePassword(payload) { const { data } = await api.post("/account/change-password", payload); return data; },
-  async forgotPassword(payload) { const { data } = await api.post("/account/forgot-password", payload); return data; },
-  async resetPassword(payload) { const { data } = await api.post("/account/reset-password", payload); return data; },
-  async logout() {
-    const { data } = await api.post("/auth/logout");
-    return data;
-  },
+  csrf: () => api.get("/csrf").then((r) => r.data),
+  register: (payload) => api.post("/auth/register", payload).then((r) => r.data),
+  login: (payload) => api.post("/auth/login", payload).then((r) => r.data),
+  me: () => api.get("/auth/me").then((r) => r.data),
+  logout: () => api.post("/auth/logout").then((r) => r.data),
+  profile: () => api.get("/account/profile").then((r) => r.data),
+  updateProfile: (payload) => api.put("/account/profile", payload).then((r) => r.data),
+  changePassword: (payload) => api.post("/account/change-password", payload).then((r) => r.data),
+  forgotPassword: (payload) => api.post("/account/forgot-password", payload).then((r) => r.data),
+  resetPassword: (payload) => api.post("/account/reset-password", payload).then((r) => r.data),
 };
 
 export default authService;

@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useMemo, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import authService from "../services/authService";
 
 const AuthContext = createContext(null);
@@ -6,36 +6,53 @@ const AuthContext = createContext(null);
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [sessionExpired, setSessionExpired] = useState(false);
+
+  useEffect(() => {
+    const handleExpired = () => {
+      setUser((current) => {
+        if (current) setSessionExpired(true);
+        return null;
+      });
+    };
+    window.addEventListener("guitarcare:session-expired", handleExpired);
+    return () => window.removeEventListener("guitarcare:session-expired", handleExpired);
+  }, []);
 
   useEffect(() => {
     let active = true;
     authService.csrf()
+      .catch(() => null)
       .then(() => authService.me())
-      .then((currentUser) => { if (active) setUser(currentUser); })
-      .catch(() => { if (active) setUser(null); })
-      .finally(() => { if (active) setLoading(false); });
+      .then((current) => active && setUser(current))
+      .catch(() => active && setUser(null))
+      .finally(() => active && setLoading(false));
     return () => { active = false; };
   }, []);
 
+  const login = useCallback(async (credentials) => {
+    const authenticated = await authService.login(credentials);
+    await authService.csrf().catch(() => null);
+    setSessionExpired(false);
+    setUser(authenticated);
+    return authenticated;
+  }, []);
+
+  const logout = useCallback(async () => {
+    try { await authService.logout(); } finally { setUser(null); }
+  }, []);
+
   const value = useMemo(() => ({
-    user,
-    loading,
-    async login(credentials) {
-      const authenticatedUser = await authService.login(credentials);
-      setUser(authenticatedUser);
-      return authenticatedUser;
-    },
-    async register(details) {
-      return authService.register(details);
-    },
-    async logout() {
-      try { await authService.logout(); } finally { setUser(null); }
-    },
-  }), [user, loading]);
+    user, loading, sessionExpired, login, logout,
+    register: authService.register,
+    setUser,
+    clearExpired: () => setSessionExpired(false),
+  }), [user, loading, sessionExpired, login, logout]);
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 
+// eslint-disable-next-line react-refresh/only-export-components
 export function useAuth() {
   const context = useContext(AuthContext);
   if (!context) throw new Error("useAuth must be used inside AuthProvider");
