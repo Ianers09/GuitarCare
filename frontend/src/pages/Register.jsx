@@ -61,17 +61,17 @@ export default function Register() {
       {error && <div className="alert alert-error shake" role="alert"><span>{error}</span></div>}
       <form className="form" onSubmit={handleSubmit} noValidate>
         <Field label="Full name" htmlFor="fullName" error={errors.fullName}>
-          <input id="fullName" name="fullName" autoComplete="name" placeholder="Jamie Rivera" maxLength={120} value={form.fullName} onChange={update} />
+          <input id="fullName" name="fullName" autoComplete="name" placeholder="Enter your full name" maxLength={120} value={form.fullName} onChange={update} />
         </Field>
         <Field label="Email" htmlFor="email" error={errors.email}>
-          <input id="email" name="email" type="email" autoComplete="email" placeholder="you@example.com" maxLength={254} value={form.email} onChange={update} />
+          <input id="email" name="email" type="email" autoComplete="email" placeholder="Enter your email address" maxLength={254} value={form.email} onChange={update} />
         </Field>
         <Field label="Password" htmlFor="password" error={errors.password} hint="8+ characters with at least one letter and one number.">
           <PasswordInput id="password" name="password" autoComplete="new-password" placeholder="Create a password" maxLength={72} value={form.password} onChange={update} />
           <StrengthMeter password={form.password} />
         </Field>
         <Field label="Confirm password" htmlFor="confirmPassword" error={errors.confirmPassword}>
-          <PasswordInput id="confirmPassword" name="confirmPassword" autoComplete="new-password" placeholder="Repeat your password" maxLength={72} value={form.confirmPassword} onChange={update} />
+          <PasswordInput id="confirmPassword" name="confirmPassword" autoComplete="new-password" placeholder="Re-enter your password" maxLength={72} value={form.confirmPassword} onChange={update} />
         </Field>
         <button className="btn btn-primary btn-lg btn-block" type="submit" disabled={submitting || loading}>
           {submitting ? <><Spinner light /> Creating account…</> : <>Create account <ArrowRight size={17} /></>}
