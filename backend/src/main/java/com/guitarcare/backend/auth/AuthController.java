@@ -2,6 +2,7 @@ package com.guitarcare.backend.auth;
 
 import com.guitarcare.backend.common.ApiException;
 import com.guitarcare.backend.common.SessionKeys;
+import com.guitarcare.backend.mail.MailService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
@@ -20,10 +21,12 @@ import static com.guitarcare.backend.auth.AuthDtos.*;
 public class AuthController {
     private final AppUserRepository users;
     private final PasswordEncoder passwordEncoder;
+    private final MailService mail;
 
-    public AuthController(AppUserRepository users, PasswordEncoder passwordEncoder) {
+    public AuthController(AppUserRepository users, PasswordEncoder passwordEncoder, MailService mail) {
         this.users = users;
         this.passwordEncoder = passwordEncoder;
+        this.mail = mail;
     }
 
     @PostMapping("/register")
@@ -33,6 +36,7 @@ public class AuthController {
         String email = request.email().trim().toLowerCase(Locale.ROOT);
         if (users.existsByEmail(email)) throw ApiException.conflict("An account with this email already exists.");
         AppUser user = users.save(new AppUser(request.fullName().trim(), email, passwordEncoder.encode(request.password())));
+        mail.sendWelcome(user.getEmail(), user.getFullName());
         return UserResponse.from(user);
     }
 
