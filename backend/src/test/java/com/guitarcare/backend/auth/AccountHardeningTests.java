@@ -19,6 +19,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class AccountHardeningTests {
     @Autowired MockMvc mvc;
     @Autowired AppUserRepository users;
+    @org.springframework.test.context.bean.override.mockito.MockitoBean com.guitarcare.backend.mail.MailService mail;
 
     private static String uniqueEmail(String prefix) {
         return prefix + "-" + UUID.randomUUID().toString().substring(0, 8) + "@example.com";
@@ -35,6 +36,7 @@ class AccountHardeningTests {
                 .andExpect(jsonPath("$.passwordHash").doesNotExist())
                 .andExpect(jsonPath("$.password").doesNotExist());
         assertThat(users.findByEmail(email)).get().extracting(AppUser::getPasswordHash).asString().startsWith("$2a$12$");
+        org.mockito.Mockito.verify(mail).sendWelcome(email, "Ada Player");
 
         mvc.perform(post("/api/auth/register").contentType(MediaType.APPLICATION_JSON)
                         .content("{\"fullName\":\"Ada Player\",\"email\":\"" + email.toUpperCase() + "\",\"password\":\"Strings123\"}"))
