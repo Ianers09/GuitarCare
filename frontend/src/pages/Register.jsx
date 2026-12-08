@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { Link, Navigate, useNavigate } from "react-router-dom";
-import { ArrowRight } from "lucide-react";
 import AuthLayout from "../components/AuthLayout";
 import { Field, PasswordInput, Spinner, StrengthMeter } from "../components/ui";
 import { useToast } from "../components/Feedback";
@@ -41,7 +40,7 @@ export default function Register() {
     try {
       await register({ fullName: form.fullName.trim(), email: form.email.trim(), password: form.password });
       await login({ email: form.email.trim(), password: form.password });
-      toast.success("Welcome to GuitarCare", "Your account is ready. Add your first guitar to get started.");
+      toast.success("Account created");
       navigate("/dashboard", { replace: true });
     } catch (err) {
       setErrors(getFieldErrors(err));
@@ -53,27 +52,27 @@ export default function Register() {
 
   return (
     <AuthLayout
-      title="Create your account"
-      subtitle="Start a care log for every instrument you own."
+      title="Create an account"
+      subtitle={null}
       footer={<>Already have an account? <Link to="/login">Sign in</Link></>}
     >
       {error && <div className="alert alert-error shake" role="alert"><span>{error}</span></div>}
       <form className="form" onSubmit={handleSubmit} noValidate>
         <Field label="Full name" htmlFor="fullName" error={errors.fullName}>
-          <input id="fullName" name="fullName" autoComplete="name" placeholder="Jamie Rivera" maxLength={120} value={form.fullName} onChange={update} />
+          <input id="fullName" name="fullName" autoComplete="name" placeholder="" maxLength={120} value={form.fullName} onChange={update} />
         </Field>
         <Field label="Email" htmlFor="email" error={errors.email}>
           <input id="email" name="email" type="email" autoComplete="email" placeholder="you@example.com" maxLength={254} value={form.email} onChange={update} />
         </Field>
         <Field label="Password" htmlFor="password" error={errors.password} hint="8+ characters with at least one letter and one number.">
-          <PasswordInput id="password" name="password" autoComplete="new-password" placeholder="Create a password" maxLength={72} value={form.password} onChange={update} />
+          <PasswordInput id="password" name="password" autoComplete="new-password"  maxLength={72} value={form.password} onChange={update} />
           <StrengthMeter password={form.password} />
         </Field>
         <Field label="Confirm password" htmlFor="confirmPassword" error={errors.confirmPassword}>
-          <PasswordInput id="confirmPassword" name="confirmPassword" autoComplete="new-password" placeholder="Repeat your password" maxLength={72} value={form.confirmPassword} onChange={update} />
+          <PasswordInput id="confirmPassword" name="confirmPassword" autoComplete="new-password"  maxLength={72} value={form.confirmPassword} onChange={update} />
         </Field>
         <button className="btn btn-primary btn-lg btn-block" type="submit" disabled={submitting || loading}>
-          {submitting ? <><Spinner light /> Creating account…</> : <>Create account <ArrowRight size={17} /></>}
+          {submitting ? <><Spinner light /> Creating account…</> : "Create account"}
         </button>
       </form>
     </AuthLayout>
