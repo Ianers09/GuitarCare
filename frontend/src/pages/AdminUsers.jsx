@@ -64,14 +64,14 @@ function UserFormModal({ open, editing, isSelf, onClose, onSaved }) {
       <form id="user-form" className="form" onSubmit={submit} noValidate>
         {error && <div className="alert alert-error shake" role="alert"><span>{error}</span></div>}
         <Field label="Full name" htmlFor="u-name" error={errors.fullName}>
-          <input id="u-name" maxLength={120} value={form.fullName} onChange={set("fullName")} />
+          <input id="u-name" placeholder="Enter full name" maxLength={120} value={form.fullName} onChange={set("fullName")} />
         </Field>
         <Field label="Email" htmlFor="u-email" error={errors.email}>
-          <input id="u-email" type="email" maxLength={254} value={form.email} onChange={set("email")} />
+          <input id="u-email" type="email" placeholder="Enter email address" maxLength={254} value={form.email} onChange={set("email")} />
         </Field>
         <Field label={editing ? "New password" : "Password"} htmlFor="u-pass" error={errors.password} optional={!!editing}
           hint={editing ? "Leave empty to keep the current password." : "At least 8 characters, with a letter and a number."}>
-          <PasswordInput id="u-pass" autoComplete="new-password" maxLength={72} value={form.password} onChange={set("password")} />
+          <PasswordInput id="u-pass" autoComplete="new-password" placeholder={editing ? "Enter a new password" : "Create a password"} maxLength={72} value={form.password} onChange={set("password")} />
         </Field>
         <div className="form-grid">
           <Field label="Role" htmlFor="u-role" error={errors.role} hint={isSelf ? "You can't change your own role." : null}>
@@ -163,7 +163,7 @@ export default function AdminUsers() {
       <div className="toolbar">
         <label className="search">
           <Search size={15} />
-          <input placeholder="Search by name or email" value={search} onChange={(e) => onSearch(e.target.value)} aria-label="Search users" />
+          <input placeholder="Search users by name or email" value={search} onChange={(e) => onSearch(e.target.value)} aria-label="Search users" />
           {search && <button onClick={() => onSearch("")} aria-label="Clear search"><X size={14} /></button>}
         </label>
       </div>

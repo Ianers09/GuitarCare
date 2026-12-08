@@ -75,10 +75,10 @@ export function GuitarFormModal({ open, guitar, onClose, onSaved }) {
         <FormError error={s.error} />
         <div className="form-grid">
           <Field label="Brand" htmlFor="g-brand" error={s.errors.brand}>
-            <input id="g-brand" placeholder="Fender" maxLength={100} value={form.brand} onChange={set("brand")} />
+            <input id="g-brand" placeholder="Enter the brand" maxLength={100} value={form.brand} onChange={set("brand")} />
           </Field>
           <Field label="Model" htmlFor="g-model" error={s.errors.model}>
-            <input id="g-model" placeholder="American Professional II" maxLength={120} value={form.model} onChange={set("model")} />
+            <input id="g-model" placeholder="Enter the model" maxLength={120} value={form.model} onChange={set("model")} />
           </Field>
           <div className="span-2"><Field label="Type" htmlFor="g-type" error={s.errors.type}>
             <div className="segmented" role="radiogroup" aria-label="Guitar type">
@@ -149,7 +149,7 @@ export function RecordFormModal({ open, guitar, record, onClose, onSaved }) {
           <input id="r-date" type="date" max={todayIso()} min={guitar?.purchaseDate || undefined} value={form.activityDate || ""} onChange={set("activityDate")} />
         </Field>
         <Field label="Notes" htmlFor="r-notes" error={s.errors.notes} optional hint={`${(form.notes || "").length}/2000`}>
-          <textarea id="r-notes" rows={3} maxLength={2000} placeholder="e.g. D'Addario 10–46, adjusted truss rod a quarter turn" value={form.notes || ""} onChange={set("notes")} />
+          <textarea id="r-notes" rows={3} maxLength={2000} placeholder="Describe the work performed" value={form.notes || ""} onChange={set("notes")} />
         </Field>
         <ImageUpload value={form.photoUrl} onChange={(url) => setForm((f) => ({ ...f, photoUrl: url }))} onBusyChange={setUploading} label="Photo of the work" />
       </form>
@@ -218,7 +218,7 @@ export function ScheduleFormModal({ open, guitar, schedule, onClose, onSaved }) 
           <input id="s-date" type="date" min={todayIso()} value={form.dueDate || ""} onChange={set("dueDate")} />
         </Field>
         <Field label="Notes" htmlFor="s-notes" error={s.errors.notes} optional>
-          <textarea id="s-notes" rows={3} maxLength={1000} placeholder="What should be done?" value={form.notes || ""} onChange={set("notes")} />
+          <textarea id="s-notes" rows={3} maxLength={1000} placeholder="Describe the planned maintenance" value={form.notes || ""} onChange={set("notes")} />
         </Field>
       </form>
     </Modal>
