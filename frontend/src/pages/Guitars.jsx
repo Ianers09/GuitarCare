@@ -76,7 +76,7 @@ export default function Guitars() {
       <div className="toolbar animate-in" style={{ "--i": 1 }}>
         <label className="search">
           <Search size={17} />
-          <input placeholder="Search by brand, model or type…" value={search} onChange={(e) => onSearch(e.target.value)} aria-label="Search guitars" />
+          <input placeholder="Search guitars by brand, model or type" value={search} onChange={(e) => onSearch(e.target.value)} aria-label="Search guitars" />
           {search && <button onClick={() => onSearch("")} aria-label="Clear search"><X size={15} /></button>}
         </label>
       </div>

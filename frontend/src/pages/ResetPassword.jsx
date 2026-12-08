@@ -46,11 +46,11 @@ export default function ResetPassword() {
       {error && <div className="alert alert-error" role="alert"><span>{error} {!token && <Link to="/forgot-password">Request a link</Link>}</span></div>}
       <form className="form" onSubmit={submit} noValidate>
         <Field label="New password" htmlFor="newPassword" error={errors.newPassword}>
-          <PasswordInput id="newPassword" autoComplete="new-password" value={form.newPassword} onChange={set("newPassword")} disabled={!token} />
+          <PasswordInput id="newPassword" placeholder="Create a new password" autoComplete="new-password" value={form.newPassword} onChange={set("newPassword")} disabled={!token} />
           <StrengthMeter password={form.newPassword} />
         </Field>
         <Field label="Confirm new password" htmlFor="confirmPassword" error={errors.confirmPassword}>
-          <PasswordInput id="confirmPassword" autoComplete="new-password" value={form.confirmPassword} onChange={set("confirmPassword")} disabled={!token} />
+          <PasswordInput id="confirmPassword" placeholder="Re-enter the new password" autoComplete="new-password" value={form.confirmPassword} onChange={set("confirmPassword")} disabled={!token} />
         </Field>
         <button className="btn btn-primary btn-lg btn-block" disabled={busy || !token}>{busy ? <><Spinner light /> Resetting…</> : "Reset password"}</button>
       </form>

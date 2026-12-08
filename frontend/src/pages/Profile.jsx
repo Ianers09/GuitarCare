@@ -133,7 +133,7 @@ export default function Profile() {
         <form className="form" onSubmit={saveName} noValidate>
           <div className="form-grid">
             <Field label="Full name" htmlFor="fullName" error={nameError}>
-              <input id="fullName" value={fullName} maxLength={120} onChange={(e) => { setFullName(e.target.value); setNameError(""); }} />
+              <input id="fullName" placeholder="Enter your full name" value={fullName} maxLength={120} onChange={(e) => { setFullName(e.target.value); setNameError(""); }} />
             </Field>
             <Field label="Email" htmlFor="email" hint="Email can't be changed.">
               <input id="email" value={profile?.email || ""} readOnly disabled />
@@ -148,15 +148,15 @@ export default function Profile() {
         {pwError && <div className="alert alert-error shake" role="alert"><span>{pwError}</span></div>}
         <form className="form" onSubmit={savePassword} noValidate>
           <Field label="Current password" htmlFor="currentPassword" error={pwErrors.currentPassword}>
-            <PasswordInput id="currentPassword" autoComplete="current-password" value={pw.currentPassword} onChange={setPwField("currentPassword")} />
+            <PasswordInput id="currentPassword" placeholder="Enter your current password" autoComplete="current-password" value={pw.currentPassword} onChange={setPwField("currentPassword")} />
           </Field>
           <div className="form-grid">
             <Field label="New password" htmlFor="newPassword" error={pwErrors.newPassword}>
-              <PasswordInput id="newPassword" autoComplete="new-password" maxLength={72} value={pw.newPassword} onChange={setPwField("newPassword")} />
+              <PasswordInput id="newPassword" placeholder="Create a new password" autoComplete="new-password" maxLength={72} value={pw.newPassword} onChange={setPwField("newPassword")} />
               <StrengthMeter password={pw.newPassword} />
             </Field>
             <Field label="Confirm new password" htmlFor="confirmPassword" error={pwErrors.confirmPassword}>
-              <PasswordInput id="confirmPassword" autoComplete="new-password" maxLength={72} value={pw.confirmPassword} onChange={setPwField("confirmPassword")} />
+              <PasswordInput id="confirmPassword" placeholder="Re-enter the new password" autoComplete="new-password" maxLength={72} value={pw.confirmPassword} onChange={setPwField("confirmPassword")} />
             </Field>
           </div>
           <div className="form-actions"><button className="btn btn-primary" disabled={savingPw}>{savingPw ? <><Spinner light /> Updating…</> : "Update password"}</button></div>
