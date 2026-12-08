@@ -224,7 +224,7 @@
 .sidebar-card { margin-top: auto; display: flex; gap: 10px; padding: 14px; border-radius: 14px; background: rgba(255,255,255,.035); border: 1px solid var(--night-line); font-size: 12.5px; color: var(--night-ink-2); line-height: 1.5; }
 .sidebar-card strong { color: var(--night-ink); }
 .sidebar-card-icon { flex: none; color: var(--gold); margin-top: 1px; }
-.sidebar-user { display: flex; align-items: center; gap: 10px; padding: 12px 8px 0; border-top: 1px solid var(--night-line); }
+.sidebar-user { margin-top: auto; display: flex; align-items: center; gap: 10px; padding: 12px 8px 0; border-top: 1px solid var(--night-line); }
 .sidebar-user-meta { flex: 1; min-width: 0; }
 .sidebar-user-meta strong, .sidebar-user-meta small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sidebar-user-meta strong { font-size: 13.5px; }

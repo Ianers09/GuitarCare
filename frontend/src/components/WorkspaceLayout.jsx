@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
-import { CalendarClock, Guitar, LayoutDashboard, LogOut, Settings, ShieldCheck } from "lucide-react";
+import { CalendarClock, Guitar, LayoutDashboard, LogOut, Settings } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { useConfirm } from "./Feedback";
 import { Spinner } from "./ui";
@@ -58,10 +58,6 @@ export default function WorkspaceLayout() {
           ))}
         </nav>
 
-        <div className="sidebar-card">
-          <span className="sidebar-card-icon"><ShieldCheck size={16} /></span>
-          <p><strong>Private by design.</strong> Every record is tied to your account and checked on the server.</p>
-        </div>
 
         <div className="sidebar-user">
           <span className="avatar">{initial}</span>
@@ -76,7 +72,6 @@ export default function WorkspaceLayout() {
         <header className="topbar">
           <div className="crumbs"><span>GuitarCare</span><span className="crumb-sep">/</span><strong>{TITLES[section] || "Workspace"}</strong></div>
           <div className="topbar-right">
-            <span className="secure-pill"><span className="live-dot" /> Signed in securely</span>
             <button className="avatar avatar-sm" onClick={() => navigate("/profile")} aria-label="Account">{initial}</button>
           </div>
         </header>
