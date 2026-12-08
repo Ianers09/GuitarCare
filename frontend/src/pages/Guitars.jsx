@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { AlertTriangle, CalendarClock, Pencil, Plus, RefreshCw, Search, Trash2, Wrench, X } from "lucide-react";
+import { ArrowRight, Pencil, Plus, RefreshCw, Search, Trash2, X } from "lucide-react";
+import { TYPE_TONE } from "../services/activity";
 import guitarService from "../services/guitarService";
 import { getApiError } from "../services/api";
-import { EmptyState, GuitarPhoto, Pagination, Skeleton, formatDate, relativeDays } from "../components/ui";
+import { EmptyState, GuitarPhoto, Pagination, Skeleton, formatDate } from "../components/ui";
 import { GuitarFormModal } from "../components/Forms";
 import { useConfirm, useToast } from "../components/Feedback";
 
@@ -64,51 +65,50 @@ export default function Guitars() {
 
   return (
     <div className="page">
-      <header className="page-head animate-in">
+      <header className="page-head">
         <div>
-          <span className="eyebrow">Collection</span>
-          <h1>Your guitars</h1>
-          <p>{data ? `${total} instrument${total === 1 ? "" : "s"}${q ? ` matching “${q}”` : ""}` : "Loading…"}</p>
+          <h1>Guitars</h1>
+          <p>{data ? `${total} guitar${total === 1 ? "" : "s"}${q ? ` matching "${q}"` : ""}` : "Loading…"}</p>
         </div>
-        <button className="btn btn-primary" onClick={() => setEditing(null)}><Plus size={17} /> Add guitar</button>
+        <button className="btn btn-primary" onClick={() => setEditing(null)}><Plus size={15} /> Add guitar</button>
       </header>
 
-      <div className="toolbar animate-in" style={{ "--i": 1 }}>
+      <div className="toolbar">
         <label className="search">
-          <Search size={17} />
-          <input placeholder="Search by brand, model or type…" value={search} onChange={(e) => onSearch(e.target.value)} aria-label="Search guitars" />
+          <Search size={15} />
+          <input placeholder="Search brand, model or type" value={search} onChange={(e) => onSearch(e.target.value)} aria-label="Search guitars" />
           {search && <button onClick={() => onSearch("")} aria-label="Clear search"><X size={15} /></button>}
         </label>
       </div>
 
-      {error && <div className="alert alert-error"><AlertTriangle size={16} /><span>{error}</span><button className="btn btn-sm btn-ghost" onClick={load}><RefreshCw size={14} /> Retry</button></div>}
+      {error && <div className="alert alert-error"><span>{error}</span><button className="btn btn-sm" onClick={load}><RefreshCw size={13} /> Retry</button></div>}
 
       {loading && !data ? (
         <div className="guitar-grid">{Array.from({ length: 6 }).map((_, i) => <CardSkeleton key={i} />)}</div>
       ) : data && data.content.length === 0 ? (
         q ? <EmptyState icon={Search} title="No matches" message={`No guitars match “${q}”.`} action={<button className="btn btn-ghost btn-sm" onClick={() => onSearch("")}>Clear search</button>} />
-          : <EmptyState title="Your collection starts here" message="Add your first guitar to begin tracking setups, string changes and repairs."
-            action={<button className="btn btn-primary" onClick={() => setEditing(null)}><Plus size={16} /> Add your first guitar</button>} />
+          : <EmptyState title="No guitars yet" message="Add a guitar to start keeping its service history."
+            action={<button className="btn btn-primary" onClick={() => setEditing(null)}><Plus size={15} /> Add guitar</button>} />
       ) : data && (
-        <div className={`guitar-grid${loading ? " is-refreshing" : ""}`}>
-          {data.content.map((g, i) => (
-            <article key={g.id} className={`guitar-card animate-in${deleting === g.id ? " is-deleting" : ""}`} style={{ "--i": i }}>
+        <div className={`guitar-grid stagger${loading ? " is-refreshing" : ""}`}>
+          {data.content.map((g) => (
+            <article key={g.id} className={`guitar-card${deleting === g.id ? " is-deleting" : ""}`}>
               <Link to={`/guitars/${g.id}`} className="guitar-card-media">
                 <GuitarPhoto src={g.photoUrl} alt={`${g.brand} ${g.model}`} />
-                <span className="type-tag">{g.type}</span>
+                <span className={`type-pill type-pill-overlay type-${TYPE_TONE[g.type] || "other"}`}>{g.type}</span>
               </Link>
               <div className="guitar-card-body">
                 <Link to={`/guitars/${g.id}`} className="guitar-card-title">
-                  <small>{g.brand}</small>
-                  <h3>{g.model}</h3>
+                  <h3>{g.brand} {g.model}</h3>
                 </Link>
-                <div className="guitar-card-meta">
-                  <span><Wrench size={13} /> {g.recordCount} service{g.recordCount === 1 ? "" : "s"}{g.lastServiceDate ? ` · last ${formatDate(g.lastServiceDate, { month: "short", day: "numeric" })}` : ""}</span>
-                  <span className={g.nextDueDate ? "has-next" : ""}><CalendarClock size={13} /> {g.nextDueDate ? `Next: ${relativeDays(g.nextDueDate)}` : "Nothing scheduled"}</span>
-                </div>
+                <dl className="guitar-card-meta">
+                  <div><dt>Last service</dt><dd className="mono">{g.lastServiceDate ? formatDate(g.lastServiceDate, { month: "short", day: "numeric", year: "numeric" }) : "—"}</dd></div>
+                  <div><dt>Next due</dt><dd className={`mono${g.nextDueDate ? " text-info" : ""}`}>{g.nextDueDate ? formatDate(g.nextDueDate, { month: "short", day: "numeric" }) : "—"}</dd></div>
+                  <div><dt>Records</dt><dd className="mono">{g.recordCount}</dd></div>
+                </dl>
               </div>
               <footer className="guitar-card-foot">
-                <Link to={`/guitars/${g.id}`} className="btn btn-sm btn-soft">Open</Link>
+                <Link to={`/guitars/${g.id}`} className="link link-arrow">View history <ArrowRight size={14} /></Link>
                 <div className="icon-row">
                   <button className="icon-btn" onClick={() => setEditing(g)} aria-label={`Edit ${g.brand} ${g.model}`} title="Edit"><Pencil size={15} /></button>
                   <button className="icon-btn icon-btn-danger" onClick={() => remove(g)} disabled={deleting === g.id} aria-label={`Delete ${g.brand} ${g.model}`} title="Delete"><Trash2 size={15} /></button>
@@ -130,7 +130,7 @@ export default function Guitars() {
 function CardSkeleton() {
   return (
     <div className="guitar-card">
-      <Skeleton height={190} radius={0} />
+      <Skeleton height={180} radius={0} />
       <div className="guitar-card-body"><Skeleton width="40%" height={11} /><Skeleton width="70%" height={20} style={{ marginTop: 8 }} /><Skeleton width="85%" height={12} style={{ marginTop: 14 }} /></div>
     </div>
   );

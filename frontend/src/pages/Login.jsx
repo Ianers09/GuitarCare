@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
-import { ArrowRight, Clock } from "lucide-react";
 import AuthLayout from "../components/AuthLayout";
 import { Field, PasswordInput, Spinner } from "../components/ui";
 import { useAuth } from "../context/AuthContext";
@@ -49,11 +48,11 @@ export default function Login() {
 
   return (
     <AuthLayout
-      title="Welcome back"
-      subtitle="Sign in to pick up where your instruments left off."
-      footer={<>New to GuitarCare? <Link to="/register">Create an account</Link></>}
+      title="Sign in"
+      subtitle={null}
+      footer={<>Don't have an account? <Link to="/register">Register</Link></>}
     >
-      {expired && <div className="alert alert-warning"><Clock size={16} /><span>Your session expired. Please sign in again.</span></div>}
+      {expired && <div className="alert alert-warning"><span>Your session expired. Please sign in again.</span></div>}
       {notice && <div className="alert alert-success"><span>{notice}</span></div>}
       {error && <div className="alert alert-error shake" role="alert"><span>{error}</span></div>}
       <form className="form" onSubmit={handleSubmit} noValidate>
@@ -65,7 +64,7 @@ export default function Login() {
         </Field>
         <div className="form-row-end"><Link className="link-subtle" to="/forgot-password">Forgot password?</Link></div>
         <button className="btn btn-primary btn-lg btn-block" type="submit" disabled={submitting || loading}>
-          {submitting ? <><Spinner light /> Signing in…</> : <>Sign in <ArrowRight size={17} /></>}
+          {submitting ? <><Spinner light /> Signing in…</> : "Sign in"}
         </button>
       </form>
     </AuthLayout>

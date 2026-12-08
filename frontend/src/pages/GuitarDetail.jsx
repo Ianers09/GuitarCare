@@ -1,13 +1,14 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { ArrowLeft, CalendarClock, CalendarPlus, History, ImageIcon, Pencil, Plus, Trash2, Wrench } from "lucide-react";
+import { ArrowLeft, CalendarClock, CalendarPlus, History, Info, Pencil, Plus, Trash2 } from "lucide-react";
 import guitarService from "../services/guitarService";
 import { getApiError } from "../services/api";
-import { EmptyState, GuitarPhoto, Pagination, Skeleton, formatDate, relativeDays } from "../components/ui";
+import { ActivityTag, EmptyState, GuitarPhoto, Pagination, Skeleton, formatDate, relativeDays } from "../components/ui";
 import { GuitarFormModal, RecordFormModal, ScheduleFormModal } from "../components/Forms";
 import { useConfirm, useToast } from "../components/Feedback";
 import useCalendar from "../hooks/useCalendar";
 import ScheduleRow from "../components/ScheduleRow";
+import { TYPE_TONE, activityMeta } from "../services/activity";
 
 export default function GuitarDetail() {
   const { id } = useParams();
@@ -79,70 +80,78 @@ export default function GuitarDetail() {
 
   if (notFound) {
     return <div className="page"><EmptyState title="Guitar not found" message="It may have been deleted, or it belongs to another account."
-      action={<Link className="btn btn-primary" to="/guitars"><ArrowLeft size={16} /> Back to collection</Link>} /></div>;
+      action={<Link className="btn" to="/guitars"><ArrowLeft size={14} /> Back to guitars</Link>} /></div>;
   }
 
   const upcoming = schedules?.filter((s) => s.status === "UPCOMING") || [];
 
   return (
     <div className="page">
-      <Link to="/guitars" className="back-link animate-in"><ArrowLeft size={16} /> Collection</Link>
+      <nav className="crumbs"><Link to="/guitars" className="link">Guitars</Link><span>/</span><span>{guitar ? `${guitar.brand} ${guitar.model}` : "…"}</span></nav>
 
-      <section className="detail-hero animate-in" style={{ "--i": 1 }}>
+      <header className="page-head">
+        <div>
+          {guitar ? <h1>{guitar.brand} {guitar.model}</h1> : <Skeleton width={280} height={26} />}
+          {guitar && <p><span className={`type-pill type-${TYPE_TONE[guitar.type] || "other"}`}>{guitar.type}</span> Added {new Date(guitar.createdAt).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" })}</p>}
+        </div>
+        {guitar && (
+          <div className="page-actions">
+            <button className="btn" onClick={() => setModal({ type: "guitar" })}><Pencil size={14} /> Edit</button>
+            <button className="btn btn-danger-ghost" onClick={deleteGuitar}><Trash2 size={14} /> Delete</button>
+          </div>
+        )}
+      </header>
+
+      <section className="detail">
         <div className="detail-photo">
           {guitar ? <GuitarPhoto src={guitar.photoUrl} alt={`${guitar.brand} ${guitar.model}`} /> : <Skeleton height="100%" radius={0} />}
         </div>
-        <div className="detail-info">
-          {guitar ? <>
-            <span className="type-tag type-tag-static">{guitar.type}</span>
-            <small className="detail-brand">{guitar.brand}</small>
-            <h1>{guitar.model}</h1>
-            <dl className="detail-facts">
-              <div><dt>Purchased</dt><dd>{formatDate(guitar.purchaseDate)}</dd></div>
-              <div><dt>Services</dt><dd>{guitar.recordCount}</dd></div>
-              <div><dt>Last service</dt><dd>{formatDate(guitar.lastServiceDate)}</dd></div>
-              <div><dt>Next due</dt><dd>{guitar.nextDueDate ? relativeDays(guitar.nextDueDate) : "—"}</dd></div>
-            </dl>
-            <div className="detail-actions">
-              <button className="btn btn-primary" onClick={() => setModal({ type: "record" })}><Plus size={16} /> Log maintenance</button>
-              <button className="btn btn-soft" onClick={() => setModal({ type: "schedule" })}><CalendarPlus size={16} /> Schedule</button>
-              <button className="icon-btn" onClick={() => setModal({ type: "guitar" })} title="Edit guitar" aria-label="Edit guitar"><Pencil size={16} /></button>
-              <button className="icon-btn icon-btn-danger" onClick={deleteGuitar} title="Delete guitar" aria-label="Delete guitar"><Trash2 size={16} /></button>
-            </div>
-          </> : <><Skeleton width={80} height={22} /><Skeleton width="40%" style={{ marginTop: 16 }} /><Skeleton width="70%" height={34} style={{ marginTop: 8 }} /></>}
+        <div className="detail-spec panel">
+          <h2 className="spec-title"><Info size={15} className="tone-green" /> Details</h2>
+          <table className="spec">
+            <tbody>
+              <tr><th>Brand</th><td>{guitar?.brand ?? "…"}</td></tr>
+              <tr><th>Model</th><td>{guitar?.model ?? "…"}</td></tr>
+              <tr><th>Type</th><td>{guitar?.type ?? "…"}</td></tr>
+              <tr><th>Purchased</th><td className="mono">{formatDate(guitar?.purchaseDate)}</td></tr>
+              <tr><th>Services logged</th><td className="mono">{guitar?.recordCount ?? "…"}</td></tr>
+              <tr><th>Last service</th><td className="mono">{formatDate(guitar?.lastServiceDate)}</td></tr>
+              <tr><th>Next due</th><td className="mono">{guitar?.nextDueDate ? `${formatDate(guitar.nextDueDate)} (${relativeDays(guitar.nextDueDate).toLowerCase()})` : "—"}</td></tr>
+            </tbody>
+          </table>
+          <div className="spec-actions">
+            <button className="btn btn-primary" onClick={() => setModal({ type: "record" })} disabled={!guitar}><Plus size={15} /> Log service</button>
+            <button className="btn" onClick={() => setModal({ type: "schedule" })} disabled={!guitar}><CalendarPlus size={15} /> Schedule</button>
+          </div>
         </div>
       </section>
 
-      <div className="tabs animate-in" style={{ "--i": 2 }} role="tablist">
-        <button role="tab" aria-selected={tab === "history"} className={tab === "history" ? "active" : ""} onClick={() => setTab("history")}><History size={16} /> Service history <span className="count">{history?.totalElements ?? "·"}</span></button>
-        <button role="tab" aria-selected={tab === "schedule"} className={tab === "schedule" ? "active" : ""} onClick={() => setTab("schedule")}><CalendarClock size={16} /> Schedules <span className="count">{upcoming.length}</span></button>
+      <div className="tabs" role="tablist">
+        <button role="tab" aria-selected={tab === "history"} className={tab === "history" ? "active" : ""} onClick={() => setTab("history")}><History size={15} /> Service history <span className="count mono">{history?.totalElements ?? "–"}</span></button>
+        <button role="tab" aria-selected={tab === "schedule"} className={tab === "schedule" ? "active" : ""} onClick={() => setTab("schedule")}><CalendarClock size={15} /> Scheduled <span className="count mono">{upcoming.length}</span></button>
       </div>
 
       {tab === "history" && (
         <section className="panel tab-panel" key="history">
           {history == null ? <Skeleton height={80} /> : history.content.length === 0 ? (
-            <EmptyState icon={Wrench} title="No service history yet" message="Log the first setup, cleaning or string change for this guitar."
-              action={<button className="btn btn-primary btn-sm" onClick={() => setModal({ type: "record" })}><Plus size={15} /> Log maintenance</button>} />
+            <EmptyState title="No service history" message="Nothing has been logged for this guitar yet." action={<button className="btn btn-sm" onClick={() => setModal({ type: "record" })}><Plus size={14} /> Log service</button>} />
           ) : (
-            <ol className="history">
-              {history.content.map((r, i) => (
-                <li key={r.id} className={`history-item animate-in${busyId === r.id ? " is-busy" : ""}`} style={{ "--i": i }}>
-                  <span className="history-dot" />
-                  <div className="history-card">
-                    <div className="history-top">
-                      <div><strong>{r.activityType}</strong><time>{formatDate(r.activityDate, { weekday: "short", month: "short", day: "numeric", year: "numeric" })}</time></div>
-                      <div className="icon-row">
-                        <button className="icon-btn" onClick={() => setModal({ type: "record", record: r })} aria-label="Edit record" title="Edit"><Pencil size={14} /></button>
-                        <button className="icon-btn icon-btn-danger" onClick={() => deleteRecord(r)} aria-label="Delete record" title="Delete"><Trash2 size={14} /></button>
-                      </div>
-                    </div>
-                    {r.notes && <p className="history-notes">{r.notes}</p>}
+            <ol className="log stagger">
+              {history.content.map((r) => (
+                <li key={r.id} className={`log-row tone-row-${activityMeta(r.activityType).tone}${busyId === r.id ? " is-busy" : ""}`}>
+                  <time className="log-date mono">{formatDate(r.activityDate)}</time>
+                  <div className="log-body">
+                    <ActivityTag type={r.activityType} />
+                    {r.notes ? <p>{r.notes}</p> : <p className="muted">No notes.</p>}
                     {r.photoUrl && (
-                      <a className="history-photo" href={r.photoUrl} target="_blank" rel="noreferrer">
+                      <a className="log-photo" href={r.photoUrl} target="_blank" rel="noreferrer" title="Open photo">
                         <img src={r.photoUrl} alt={`${r.activityType} photo`} loading="lazy" />
-                        <span><ImageIcon size={13} /> View photo</span>
                       </a>
                     )}
+                  </div>
+                  <div className="row-actions">
+                    <button className="icon-btn" onClick={() => setModal({ type: "record", record: r })} aria-label="Edit record" title="Edit"><Pencil size={14} /></button>
+                    <button className="icon-btn icon-btn-danger" onClick={() => deleteRecord(r)} aria-label="Delete record" title="Delete"><Trash2 size={14} /></button>
                   </div>
                 </li>
               ))}
@@ -155,8 +164,7 @@ export default function GuitarDetail() {
       {tab === "schedule" && (
         <section className="panel tab-panel" key="schedule">
           {schedules == null ? <Skeleton height={80} /> : schedules.length === 0 ? (
-            <EmptyState icon={CalendarClock} title="Nothing scheduled" message="Plan this guitar's next service."
-              action={<button className="btn btn-primary btn-sm" onClick={() => setModal({ type: "schedule" })}><CalendarPlus size={15} /> Schedule</button>} />
+            <EmptyState title="Nothing scheduled" message="No upcoming work for this guitar." action={<button className="btn btn-sm" onClick={() => setModal({ type: "schedule" })}><CalendarPlus size={14} /> Schedule</button>} />
           ) : (
             <ul className="schedule-list">
               {schedules.map((s, i) => (
