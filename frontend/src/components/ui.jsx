@@ -1,6 +1,6 @@
 /* eslint-disable react-refresh/only-export-components */
 import { useEffect, useRef, useState } from "react";
-import { ChevronLeft, ChevronRight, Eye, EyeOff, Guitar as GuitarIcon } from "lucide-react";
+import { ChevronLeft, ChevronRight, Eye, EyeOff, Guitar as GuitarIcon } from "./icons";
 
 export function Spinner({ size = 16, light = false }) {
   return <span className={`spinner${light ? " spinner-light" : ""}`} style={{ width: size, height: size }} aria-hidden="true" />;
@@ -150,4 +150,16 @@ export function relativeDays(iso) {
 export function todayIso() {
   const d = new Date();
   return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+}
+
+/** Profile picture with the user's initial as a fallback (also used if the image fails to load). */
+export function Avatar({ user, size = 36, className = "" }) {
+  const [failedSrc, setFailedSrc] = useState(null);
+  const src = user?.avatarUrl;
+  const initial = (user?.fullName || "?").trim().charAt(0).toUpperCase();
+  const style = { width: size, height: size, fontSize: Math.round(size * 0.4) };
+  if (src && failedSrc !== src) {
+    return <img className={`avatar avatar-img ${className}`} style={style} src={src} alt="" onError={() => setFailedSrc(src)} />;
+  }
+  return <span className={`avatar ${className}`} style={style} aria-hidden="true">{initial}</span>;
 }

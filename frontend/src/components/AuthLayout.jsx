@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { CalendarClock, ImageIcon, Wrench } from "lucide-react";
+import { CalendarClock, ImageIcon, Wrench } from "./icons";
 import { BrandMark } from "./WorkspaceLayout";
 
 const FEATURES = [

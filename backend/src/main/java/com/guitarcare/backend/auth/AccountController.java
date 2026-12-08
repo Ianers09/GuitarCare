@@ -63,6 +63,16 @@ public class AccountController {
         return UserResponse.from(users.save(user));
     }
 
+    @PutMapping("/avatar")
+    @PreAuthorize("hasRole('USER')")
+    @Transactional
+    public UserResponse updateAvatar(@Valid @RequestBody AvatarRequest body) {
+        AppUser user = me();
+        String url = body.avatarUrl() == null || body.avatarUrl().isBlank() ? null : body.avatarUrl().trim();
+        user.updateAvatarUrl(url);
+        return UserResponse.from(users.save(user));
+    }
+
     @PostMapping("/change-password")
     @PreAuthorize("hasRole('USER')")
     @Transactional

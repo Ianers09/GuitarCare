@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { AlertTriangle, CalendarClock, Pencil, Plus, RefreshCw, Search, Trash2, Wrench, X } from "lucide-react";
+import { AlertTriangle, CalendarClock, Pencil, Plus, RefreshCw, Search, Trash2, Wrench, X } from "../components/icons";
 import guitarService from "../services/guitarService";
 import { getApiError } from "../services/api";
 import { EmptyState, GuitarPhoto, Pagination, Skeleton, formatDate, relativeDays } from "../components/ui";

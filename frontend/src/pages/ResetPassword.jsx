@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft } from "../components/icons";
 import AuthLayout from "../components/AuthLayout";
 import { Field, PasswordInput, Spinner, StrengthMeter } from "../components/ui";
 import authService from "../services/authService";

@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { CheckCircle2, CloudUpload, ImagePlus, RefreshCw, Trash2 } from "lucide-react";
+import { CheckCircle2, CloudUpload, ImagePlus, RefreshCw, Trash2 } from "./icons";
 import guitarService from "../services/guitarService";
 import { getApiError } from "../services/api";
 import { useToast } from "./Feedback";

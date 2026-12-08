@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { AlertTriangle, CalendarCheck2, CalendarClock, CalendarPlus, Link2, Link2Off, RefreshCw } from "lucide-react";
+import { AlertTriangle, CalendarCheck2, CalendarClock, CalendarPlus, Link2, Link2Off, RefreshCw } from "../components/icons";
 import guitarService from "../services/guitarService";
 import { getApiError } from "../services/api";
 import { EmptyState, Pagination, Skeleton, formatDate } from "../components/ui";

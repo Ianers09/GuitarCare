@@ -1,7 +1,7 @@
 /* eslint-disable react-refresh/only-export-components */
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { AlertTriangle, CheckCircle2, ExternalLink, Info, Trash2, X, XCircle } from "lucide-react";
+import { AlertTriangle, CheckCircle2, ExternalLink, Info, Trash2, X, XCircle } from "./icons";
 
 /* ───────────── Toasts ───────────── */
 const ToastContext = createContext(null);

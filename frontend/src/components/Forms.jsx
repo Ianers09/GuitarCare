@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { CalendarPlus, Guitar, Wrench } from "lucide-react";
+import { CalendarPlus, Guitar, Wrench } from "./icons";
 import { Modal, useToast } from "./Feedback";
 import ImageUpload from "./ImageUpload";
 import { Field, Spinner, todayIso } from "./ui";

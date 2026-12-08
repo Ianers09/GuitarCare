@@ -33,6 +33,9 @@ public class AppUser {
     @Column(nullable = false, length = 20)
     private String role = ROLE_USER;
 
+    @Column(name = "avatar_url", length = 1000)
+    private String avatarUrl;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
 
@@ -56,6 +59,8 @@ public class AppUser {
     public String getRole() { return role == null ? ROLE_USER : role; }
     public String getPasswordHash() { return passwordHash; }
     public Instant getCreatedAt() { return createdAt; }
+    public String getAvatarUrl() { return avatarUrl; }
+    public void updateAvatarUrl(String avatarUrl) { this.avatarUrl = avatarUrl; }
     public void updateFullName(String fullName) { this.fullName = fullName; }
     public void updatePasswordHash(String passwordHash) { this.passwordHash = passwordHash; }
 }
