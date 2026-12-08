@@ -1,12 +1,11 @@
 import { Link } from "react-router-dom";
-import { CalendarClock, ImageIcon, ShieldCheck, Wrench } from "lucide-react";
+import { CalendarClock, ImageIcon, Wrench } from "lucide-react";
 import { BrandMark } from "./WorkspaceLayout";
 
 const FEATURES = [
   { icon: Wrench, text: "Log every setup, string change and repair" },
   { icon: CalendarClock, text: "Plan upcoming care and sync it to Google Calendar" },
   { icon: ImageIcon, text: "Keep photos of each instrument and its service" },
-  { icon: ShieldCheck, text: "Private records that only your account can open" },
 ];
 
 export default function AuthLayout({ title, subtitle, children, footer }) {

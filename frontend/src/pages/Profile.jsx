@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { KeyRound, Mail, ShieldCheck, UserRound } from "lucide-react";
+import { KeyRound, Mail, UserRound } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import authService from "../services/authService";
 import { getApiError, getFieldErrors } from "../services/api";
@@ -113,10 +113,6 @@ export default function Profile() {
         </form>
       </section>
 
-      <section className="security-note animate-in" style={{ "--i": 4 }}>
-        <ShieldCheck size={18} />
-        <p>Passwords are stored as BCrypt hashes. Sessions end after 30 minutes of inactivity, and you'll be asked to sign in again.</p>
-      </section>
     </div>
   );
 }
