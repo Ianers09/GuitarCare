@@ -2,6 +2,7 @@ package com.guitarcare.backend.auth;
 
 import com.guitarcare.backend.common.ApiException;
 import com.guitarcare.backend.common.CurrentUser;
+import com.guitarcare.backend.mail.MailService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
@@ -28,18 +29,18 @@ public class AccountController {
     private final AppUserRepository users;
     private final PasswordResetTokenRepository tokens;
     private final PasswordEncoder encoder;
-    private final PasswordResetNotifier notifier;
+    private final MailService mail;
     private final CurrentUser currentUser;
     private final String publicAppUrl;
     private final SecureRandom random = new SecureRandom();
 
     public AccountController(AppUserRepository users, PasswordResetTokenRepository tokens, PasswordEncoder encoder,
-                             PasswordResetNotifier notifier, CurrentUser currentUser,
+                             MailService mail, CurrentUser currentUser,
                              @Value("${app.public-url:http://localhost:5173}") String publicAppUrl) {
         this.users = users;
         this.tokens = tokens;
         this.encoder = encoder;
-        this.notifier = notifier;
+        this.mail = mail;
         this.currentUser = currentUser;
         this.publicAppUrl = publicAppUrl;
     }
@@ -60,6 +61,16 @@ public class AccountController {
     public UserResponse updateProfile(@Valid @RequestBody ProfileRequest body) {
         AppUser user = me();
         user.updateFullName(body.fullName().trim());
+        return UserResponse.from(users.save(user));
+    }
+
+    @PutMapping("/avatar")
+    @PreAuthorize("hasRole('USER')")
+    @Transactional
+    public UserResponse updateAvatar(@Valid @RequestBody AvatarRequest body) {
+        AppUser user = me();
+        String url = body.avatarUrl() == null || body.avatarUrl().isBlank() ? null : body.avatarUrl().trim();
+        user.updateAvatarUrl(url);
         return UserResponse.from(users.save(user));
     }
 
@@ -93,7 +104,7 @@ public class AccountController {
             String raw = Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
             tokens.deleteByUserId(user.getId());
             tokens.save(new PasswordResetToken(user.getId(), sha256(raw), Instant.now().plusSeconds(30 * 60)));
-            notifier.send(user.getEmail(), publicAppUrl.replaceAll("/+$", "") + "/reset-password?token=" + raw);
+            mail.sendPasswordReset(user.getEmail(), publicAppUrl.replaceAll("/+$", "") + "/reset-password?token=" + raw);
         });
         return new MessageResponse("If an account exists for that email, a password reset link has been sent.");
     }

@@ -1,67 +1,82 @@
 import { useState } from "react";
 import { Link, Navigate, useNavigate } from "react-router-dom";
-import { Guitar } from "lucide-react";
+import { ArrowRight } from "../components/icons";
+import AuthLayout from "../components/AuthLayout";
+import { Field, PasswordInput, Spinner, StrengthMeter } from "../components/ui";
 import { useAuth } from "../context/AuthContext";
-import { getApiError } from "../services/api";
+import { getApiCode, getApiError, getFieldErrors } from "../services/api";
+import { validatePassword } from "../services/validation";
 
 export default function Register() {
   const navigate = useNavigate();
-  const { user, loading, register, login } = useAuth();
+  const { user, loading, register } = useAuth();
   const [form, setForm] = useState({ fullName: "", email: "", password: "", confirmPassword: "" });
+  const [errors, setErrors] = useState({});
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
   if (!loading && user) return <Navigate to="/dashboard" replace />;
 
-  function update(event) {
-    setForm((current) => ({ ...current, [event.target.name]: event.target.value }));
-  }
+  const update = (e) => {
+    setForm((f) => ({ ...f, [e.target.name]: e.target.value }));
+    setErrors((x) => ({ ...x, [e.target.name]: undefined }));
+  };
 
-  async function handleSubmit(event) {
-    event.preventDefault();
+  async function handleSubmit(e) {
+    e.preventDefault();
+    if (submitting) return;
+    const next = {};
+    if (form.fullName.trim().length < 2) next.fullName = "Enter your full name (at least 2 characters).";
+    if (!/^\S+@\S+\.\S+$/.test(form.email.trim())) next.email = "Enter a valid email address.";
+    const pwError = validatePassword(form.password);
+    if (pwError) next.password = pwError;
+    if (form.password !== form.confirmPassword) next.confirmPassword = "Passwords do not match.";
+    setErrors(next);
     setError("");
-    if (form.password.length < 8) return setError("Password must contain at least 8 characters.");
-    if (form.password !== form.confirmPassword) return setError("Passwords do not match.");
+    if (Object.keys(next).length) return;
+
     setSubmitting(true);
     try {
-      await register({ fullName: form.fullName.trim(), email: form.email.trim(), password: form.password });
-      await login({ email: form.email.trim(), password: form.password });
-      navigate("/dashboard", { replace: true });
-    } catch (requestError) {
-      setError(getApiError(requestError));
+      const email = form.email.trim().toLowerCase();
+      await register({ fullName: form.fullName.trim(), email, password: form.password });
+      navigate(`/verify-email?email=${encodeURIComponent(email)}`, { replace: true, state: { justSent: true } });
+    } catch (err) {
+      if (getApiCode(err) === "EMAIL_NOT_VERIFIED") {
+        navigate(`/verify-email?email=${encodeURIComponent(form.email.trim().toLowerCase())}`, { state: { notice: getApiError(err) } });
+        return;
+      }
+      setErrors(getFieldErrors(err));
+      setError(getApiError(err));
     } finally {
       setSubmitting(false);
     }
   }
 
   return (
-    <main className="auth-page">
-      <section className="auth-card" aria-labelledby="register-title">
-        <div className="brand-mark"><Guitar size={22} strokeWidth={2.2} /></div>
-        <h1 id="register-title" className="auth-logo">Create your account</h1>
-        <p className="auth-subtitle">Start managing your guitars with GuitarCare.</p>
-        <form className="auth-form" onSubmit={handleSubmit}>
-          <div className="form-group">
-            <label htmlFor="fullName">Full Name</label>
-            <input id="fullName" name="fullName" type="text" autoComplete="name" placeholder="Enter your full name" value={form.fullName} onChange={update} maxLength={120} required />
-          </div>
-          <div className="form-group">
-            <label htmlFor="email">Email Address</label>
-            <input id="email" name="email" type="email" autoComplete="email" placeholder="Enter your email" value={form.email} onChange={update} required />
-          </div>
-          <div className="form-group">
-            <label htmlFor="password">Password</label>
-            <input id="password" name="password" type="password" autoComplete="new-password" placeholder="At least 8 characters" value={form.password} onChange={update} minLength={8} required />
-          </div>
-          <div className="form-group">
-            <label htmlFor="confirmPassword">Confirm Password</label>
-            <input id="confirmPassword" name="confirmPassword" type="password" autoComplete="new-password" placeholder="Confirm your password" value={form.confirmPassword} onChange={update} required />
-          </div>
-          {error && <p className="error-message" role="alert">{error}</p>}
-          <button className="auth-button" type="submit" disabled={submitting || loading}>{submitting ? "Creating account…" : "Create Account"}</button>
-        </form>
-        <p className="auth-footer">Already have an account? <Link to="/login">Sign In</Link></p>
-      </section>
-    </main>
+    <AuthLayout
+      title="Create your account"
+      subtitle="Start a care log for every instrument you own."
+      footer={<>Already have an account? <Link to="/login">Sign in</Link></>}
+    >
+      {error && <div className="alert alert-error shake" role="alert"><span>{error}</span></div>}
+      <form className="form" onSubmit={handleSubmit} noValidate>
+        <Field label="Full name" htmlFor="fullName" error={errors.fullName}>
+          <input id="fullName" name="fullName" autoComplete="name" placeholder="Enter your full name" maxLength={120} value={form.fullName} onChange={update} />
+        </Field>
+        <Field label="Email" htmlFor="email" error={errors.email}>
+          <input id="email" name="email" type="email" autoComplete="email" placeholder="Enter your email address" maxLength={254} value={form.email} onChange={update} />
+        </Field>
+        <Field label="Password" htmlFor="password" error={errors.password} hint="8+ characters with at least one letter and one number.">
+          <PasswordInput id="password" name="password" autoComplete="new-password" placeholder="Create a password" maxLength={72} value={form.password} onChange={update} />
+          <StrengthMeter password={form.password} />
+        </Field>
+        <Field label="Confirm password" htmlFor="confirmPassword" error={errors.confirmPassword}>
+          <PasswordInput id="confirmPassword" name="confirmPassword" autoComplete="new-password" placeholder="Re-enter your password" maxLength={72} value={form.confirmPassword} onChange={update} />
+        </Field>
+        <button className="btn btn-primary btn-lg btn-block" type="submit" disabled={submitting || loading}>
+          {submitting ? <><Spinner light /> Creating account…</> : <>Create account <ArrowRight size={17} /></>}
+        </button>
+      </form>
+    </AuthLayout>
   );
 }
