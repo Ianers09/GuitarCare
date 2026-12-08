@@ -523,3 +523,6 @@ a.stat:hover .stat-arrow { transform: translate(2px, -2px); color: var(--ink); }
 .link-btn { border: 0; background: none; padding: 0; color: var(--gold); font-weight: 600; font-size: inherit; }
 .link-btn:hover { text-decoration: underline; }
 .link-btn-muted { color: var(--night-ink-2); font-weight: 500; }
+
+.link-btn-inline { color: var(--brand-strong); font-weight: 600; }
+.success-panel strong { color: var(--ink); }

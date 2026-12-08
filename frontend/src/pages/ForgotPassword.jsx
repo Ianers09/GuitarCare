@@ -39,8 +39,9 @@ export default function ForgotPassword() {
       {sent ? (
         <div className="success-panel animate-in">
           <span className="success-icon"><MailCheck size={26} /></span>
-          <p>{sent}</p>
-          <p className="muted small">The link expires in 30 minutes. In local development without SMTP, the link is printed in the backend terminal.</p>
+          <p>If an account exists for <strong>{email.trim()}</strong>, we've sent it a link to reset your password.</p>
+          <p className="muted small">The link expires in 30 minutes and can be used once. Don't see it? Check your Spam folder, or{" "}
+            <button type="button" className="link-btn link-btn-inline" onClick={() => setSent("")}>try again</button>.</p>
         </div>
       ) : (
         <>
