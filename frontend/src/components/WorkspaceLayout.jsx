@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
-import { CalendarClock, Guitar, LayoutDashboard, LogOut, UserRound } from "./icons";
+import { CalendarClock, Guitar, LayoutDashboard, LogOut, UserRound, Users } from "./icons";
 import { useAuth } from "../context/AuthContext";
 import { useConfirm } from "./Feedback";
 import { Avatar, Spinner } from "./ui";
@@ -11,7 +11,9 @@ const LINKS = [
   { to: "/schedules", label: "Schedules", icon: CalendarClock },
 ];
 
-const TITLES = { "/dashboard": "Overview", "/guitars": "Collection", "/schedules": "Schedules", "/profile": "Account settings" };
+const ADMIN_LINKS = [{ to: "/admin/users", label: "Users", icon: Users }];
+
+const TITLES = { "/dashboard": "Overview", "/guitars": "Collection", "/schedules": "Schedules", "/profile": "Account settings", "/admin/users": "Users" };
 
 export function BrandMark({ size = 34 }) {
   return (
@@ -53,12 +55,20 @@ export default function WorkspaceLayout() {
               <Icon size={17} /><span>{label}</span>
             </NavLink>
           ))}
+          {user?.role === "ADMIN" && <>
+            <span className="sidebar-label">Admin</span>
+            {ADMIN_LINKS.map(({ to, label, icon: Icon }) => (
+              <NavLink key={to} to={to} className={({ isActive }) => `nav-link${isActive ? " active" : ""}`}>
+                <Icon size={17} /><span>{label}</span>
+              </NavLink>
+            ))}
+          </>}
         </nav>
 
         <div className="sidebar-user">
           <NavLink to="/profile" className={({ isActive }) => `sidebar-user-link${isActive ? " active" : ""}`} title="Account settings">
             <Avatar user={user} size={36} />
-            <span className="sidebar-user-meta"><strong>{user?.fullName}</strong><small>{user?.email}</small></span>
+            <span className="sidebar-user-meta"><strong>{user?.fullName}{user?.role === "ADMIN" && <span className="role-tag">Admin</span>}</strong><small>{user?.email}</small></span>
           </NavLink>
           <button className="icon-btn icon-btn-night" onClick={handleLogout} disabled={signingOut} aria-label="Sign out" title="Sign out">
             {signingOut ? <Spinner size={15} light /> : <LogOut size={16} />}

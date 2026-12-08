@@ -3,15 +3,13 @@ import { Link, Navigate, useNavigate } from "react-router-dom";
 import { ArrowRight } from "../components/icons";
 import AuthLayout from "../components/AuthLayout";
 import { Field, PasswordInput, Spinner, StrengthMeter } from "../components/ui";
-import { useToast } from "../components/Feedback";
 import { useAuth } from "../context/AuthContext";
-import { getApiError, getFieldErrors } from "../services/api";
+import { getApiCode, getApiError, getFieldErrors } from "../services/api";
 import { validatePassword } from "../services/validation";
 
 export default function Register() {
   const navigate = useNavigate();
-  const toast = useToast();
-  const { user, loading, register, login } = useAuth();
+  const { user, loading, register } = useAuth();
   const [form, setForm] = useState({ fullName: "", email: "", password: "", confirmPassword: "" });
   const [errors, setErrors] = useState({});
   const [error, setError] = useState("");
@@ -39,11 +37,14 @@ export default function Register() {
 
     setSubmitting(true);
     try {
-      await register({ fullName: form.fullName.trim(), email: form.email.trim(), password: form.password });
-      await login({ email: form.email.trim(), password: form.password });
-      toast.success("Welcome to GuitarCare", "Your account is ready. Add your first guitar to get started.");
-      navigate("/dashboard", { replace: true });
+      const email = form.email.trim().toLowerCase();
+      await register({ fullName: form.fullName.trim(), email, password: form.password });
+      navigate(`/verify-email?email=${encodeURIComponent(email)}`, { replace: true, state: { justSent: true } });
     } catch (err) {
+      if (getApiCode(err) === "EMAIL_NOT_VERIFIED") {
+        navigate(`/verify-email?email=${encodeURIComponent(form.email.trim().toLowerCase())}`, { state: { notice: getApiError(err) } });
+        return;
+      }
       setErrors(getFieldErrors(err));
       setError(getApiError(err));
     } finally {

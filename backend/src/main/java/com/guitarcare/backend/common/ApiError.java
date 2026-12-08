@@ -14,9 +14,10 @@ public record ApiError(
         String message,
         String path,
         Map<String, String> fieldErrors,
-        String fallbackUrl
+        String fallbackUrl,
+        String code
 ) {
     public static ApiError of(int status, String error, String message, String path) {
-        return new ApiError(Instant.now(), status, error, message, path, null, null);
+        return new ApiError(Instant.now(), status, error, message, path, null, null, null);
     }
 }
