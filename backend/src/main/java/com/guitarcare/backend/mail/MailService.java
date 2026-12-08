@@ -47,7 +47,26 @@ public class MailService {
         return !host.isEmpty() && mailSender.getIfAvailable() != null;
     }
 
-    /** Sent right after registration. Runs in the background so sign-up never waits on SMTP. */
+    /** 6-digit code that confirms the email address and enables a new account. Runs in the background. */
+    @Async
+    public void sendVerificationCode(String email, String fullName, String code) {
+        String text = "Hi " + firstName(fullName) + ",\n\n"
+                + "Your GuitarCare verification code is: " + code + "\n\n"
+                + "Enter it on the verification screen to activate your account. It expires in 15 minutes.\n\n"
+                + "If you didn't sign up for GuitarCare, you can ignore this email.\n\n"
+                + "GuitarCare";
+        String body = paragraph("Hi " + htmlEscape(firstName(fullName)) + ",")
+                + paragraph("Enter this code on the verification screen to activate your GuitarCare account:")
+                + "<table role=\"presentation\" cellpadding=\"0\" cellspacing=\"0\" style=\"margin:4px 0 22px;\"><tr>"
+                + "<td style=\"background:#f6f2ec;border:1px solid #e7e1d7;border-radius:8px;padding:14px 22px;"
+                + "font-family:'Courier New',Courier,monospace;font-size:30px;font-weight:bold;letter-spacing:8px;color:#1b1714;\">"
+                + htmlEscape(code) + "</td></tr></table>"
+                + paragraph("The code expires in <strong>15 minutes</strong>.")
+                + muted("If you didn't sign up for GuitarCare, you can ignore this email. No account will be activated.");
+        send(email, code + " is your GuitarCare verification code", text, layout("Confirm your email address", body), "verification code");
+    }
+
+    /** Sent once the email address is confirmed. Runs in the background so it never slows the user down. */
     @Async
     public void sendWelcome(String email, String fullName) {
         String first = firstName(fullName);

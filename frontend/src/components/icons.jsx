@@ -3,7 +3,7 @@ import {
   faArrowLeft, faArrowRight, faArrowUpRightFromSquare, faCamera, faCheck, faChevronLeft, faChevronRight,
   faCircleInfo, faClockRotateLeft, faCloudArrowUp, faEnvelopeCircleCheck, faGear, faGuitar, faHouse,
   faKey, faLink, faLinkSlash, faMagnifyingGlass, faPen, faPlus, faRightFromBracket, faRotateRight,
-  faTableCellsLarge, faTriangleExclamation, faWrench, faXmark,
+  faTableCellsLarge, faTriangleExclamation, faUserShield, faUsers, faWrench, faXmark,
 } from "@fortawesome/free-solid-svg-icons";
 import {
   faCalendarCheck, faCalendarDays, faCalendarPlus, faCircleCheck, faCircleXmark, faClock,
@@ -62,3 +62,5 @@ export const Wrench = make(faWrench);
 export const X = make(faXmark);
 export const XCircle = make(faCircleXmark);
 export const Camera = make(faCamera);
+export const Users = make(faUsers);
+export const UserShield = make(faUserShield);

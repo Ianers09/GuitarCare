@@ -24,12 +24,22 @@ api.interceptors.response.use(
 );
 
 export function getApiError(error) {
+  const status = error?.response?.status;
   if (error?.response?.data?.message) return error.response.data.message;
-  if (error?.code === "ECONNABORTED") return "The server took too long to respond. Please try again.";
-  if (error?.response?.status === 413) return "That file is too large. Images must be 5 MB or smaller.";
-  if (error?.response?.status === 502 || error?.response?.status === 504 || !error?.response)
-    return "Can't reach the GuitarCare server. Check that the backend is running.";
-  return "Something went wrong. Please try again.";
+  if (error?.code === "ECONNABORTED") return "The server is taking too long to respond. Please try again.";
+  // No response, or a proxy/gateway error without our JSON body: the API is not reachable.
+  if (!error?.response || [500, 502, 503, 504].includes(status))
+    return "Can't connect to GuitarCare right now. Please try again in a moment.";
+  if (status === 401) return "Invalid email or password.";
+  if (status === 403) return "You don't have permission to do that.";
+  if (status === 404) return "We couldn't find what you were looking for.";
+  if (status === 413) return "That file is too large. Images must be 5 MB or smaller.";
+  if (status === 429) return "Too many attempts. Please wait a moment and try again.";
+  return "We couldn't complete that request. Please try again.";
+}
+
+export function getApiCode(error) {
+  return error?.response?.data?.code || null;
 }
 
 export function getFieldErrors(error) {

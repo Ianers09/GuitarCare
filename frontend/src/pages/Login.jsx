@@ -4,7 +4,7 @@ import { ArrowRight, Clock } from "../components/icons";
 import AuthLayout from "../components/AuthLayout";
 import { Field, PasswordInput, Spinner } from "../components/ui";
 import { useAuth } from "../context/AuthContext";
-import { getApiError, getFieldErrors } from "../services/api";
+import { getApiCode, getApiError, getFieldErrors } from "../services/api";
 
 export default function Login() {
   const navigate = useNavigate();
@@ -28,8 +28,7 @@ export default function Login() {
     e.preventDefault();
     if (submitting) return;
     const next = {};
-    if (!form.email.trim()) next.email = "Email is required.";
-    else if (!/^\S+@\S+\.\S+$/.test(form.email.trim())) next.email = "Enter a valid email address.";
+    if (!form.email.trim()) next.email = "Enter your email address.";
     if (!form.password) next.password = "Password is required.";
     setErrors(next);
     setError("");
@@ -40,6 +39,10 @@ export default function Login() {
       clearExpired();
       navigate(location.state?.from || "/dashboard", { replace: true });
     } catch (err) {
+      if (getApiCode(err) === "EMAIL_NOT_VERIFIED") {
+        navigate(`/verify-email?email=${encodeURIComponent(form.email.trim().toLowerCase())}`, { state: { notice: getApiError(err) } });
+        return;
+      }
       setErrors(getFieldErrors(err));
       setError(getApiError(err));
     } finally {
@@ -58,7 +61,7 @@ export default function Login() {
       {error && <div className="alert alert-error shake" role="alert"><span>{error}</span></div>}
       <form className="form" onSubmit={handleSubmit} noValidate>
         <Field label="Email" htmlFor="email" error={errors.email}>
-          <input id="email" name="email" type="email" autoComplete="email" placeholder="you@example.com" value={form.email} onChange={update} />
+          <input id="email" name="email" type="text" inputMode="email" autoComplete="username" placeholder="you@example.com" value={form.email} onChange={update} />
         </Field>
         <Field label="Password" htmlFor="password" error={errors.password}>
           <PasswordInput id="password" name="password" autoComplete="current-password" placeholder="Your password" value={form.password} onChange={update} />

@@ -1,5 +1,6 @@
 package com.guitarcare.backend.config;
 
+import com.guitarcare.backend.auth.AppUser;
 import com.guitarcare.backend.auth.AppUserRepository;
 import com.guitarcare.backend.common.ApiError;
 import com.guitarcare.backend.common.SessionKeys;
@@ -18,7 +19,6 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
-import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
@@ -45,6 +45,7 @@ public class SecurityConfig {
     private static final String[] PUBLIC_ENDPOINTS = {
             "/api/health", "/api/csrf",
             "/api/auth/register", "/api/auth/login", "/api/auth/logout", "/api/auth/me",
+            "/api/auth/verify-email", "/api/auth/resend-code",
             "/api/account/forgot-password", "/api/account/reset-password"
     };
 
@@ -62,9 +63,11 @@ public class SecurityConfig {
                         .csrfTokenRepository(CookieCsrfTokenRepository.withHttpOnlyFalse())
                         .csrfTokenRequestHandler(new CsrfTokenRequestAttributeHandler())
                         .ignoringRequestMatchers("/api/auth/register", "/api/auth/login",
+                                "/api/auth/verify-email", "/api/auth/resend-code",
                                 "/api/account/forgot-password", "/api/account/reset-password"))
                 // Session fixation is handled in AuthController.login (old session invalidated, new one created).
-                .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.IF_REQUIRED))
+                // No sessionManagement(): sign-in starts a fresh session itself (AuthController.startSession).
+                // Configuring it here re-enables per-request session id rotation, which broke parallel requests.
                 .formLogin(f -> f.disable())
                 .httpBasic(b -> b.disable())
                 .logout(l -> l.disable())
@@ -76,6 +79,7 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                         .requestMatchers(PUBLIC_ENDPOINTS).permitAll()
+                        .requestMatchers("/api/admin/**").hasRole("ADMIN")
                         .requestMatchers("/api/**").hasRole("USER")
                         .anyRequest().denyAll())
                 .addFilterBefore(new SessionUserAuthenticationFilter(users), UsernamePasswordAuthenticationFilter.class)
@@ -118,10 +122,13 @@ public class SecurityConfig {
             if (raw instanceof String id) {
                 try {
                     UUID userId = UUID.fromString(id);
-                    var user = users.findById(userId);
+                    var user = users.findById(userId).filter(AppUser::isEmailVerified);
                     if (user.isPresent()) {
-                        var authority = new SimpleGrantedAuthority("ROLE_" + user.get().getRole());
-                        var auth = new UsernamePasswordAuthenticationToken(id, null, List.of(authority));
+                        // Admins can also use the normal app, so they get both roles.
+                        var authorities = user.get().isAdmin()
+                                ? List.of(new SimpleGrantedAuthority("ROLE_ADMIN"), new SimpleGrantedAuthority("ROLE_USER"))
+                                : List.of(new SimpleGrantedAuthority("ROLE_USER"));
+                        var auth = new UsernamePasswordAuthenticationToken(id, null, authorities);
                         SecurityContextHolder.getContext().setAuthentication(auth);
                     } else {
                         session.invalidate();

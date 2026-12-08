@@ -42,12 +42,19 @@ export function AuthProvider({ children }) {
     try { await authService.logout(); } finally { setUser(null); }
   }, []);
 
+  // Used after the email code is confirmed: the backend has already started the session.
+  const completeSignIn = useCallback(async (authenticated) => {
+    await authService.csrf().catch(() => null);
+    setSessionExpired(false);
+    setUser(authenticated);
+  }, []);
+
   const value = useMemo(() => ({
-    user, loading, sessionExpired, login, logout,
+    user, loading, sessionExpired, login, logout, completeSignIn,
     register: authService.register,
     setUser,
     clearExpired: () => setSessionExpired(false),
-  }), [user, loading, sessionExpired, login, logout]);
+  }), [user, loading, sessionExpired, login, logout, completeSignIn]);
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

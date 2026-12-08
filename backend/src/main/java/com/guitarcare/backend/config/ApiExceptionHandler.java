@@ -46,7 +46,7 @@ public class ApiExceptionHandler {
             fields.putIfAbsent(error.getField(), error.getDefaultMessage() == null ? "Invalid value." : error.getDefaultMessage());
         }
         String message = fields.isEmpty() ? "Please check the submitted fields." : fields.values().iterator().next();
-        return ResponseEntity.badRequest().body(new ApiError(Instant.now(), 400, "Bad Request", message, req.getRequestURI(), fields, null));
+        return ResponseEntity.badRequest().body(new ApiError(Instant.now(), 400, "Bad Request", message, req.getRequestURI(), fields, null, null));
     }
 
     @ExceptionHandler({ConstraintViolationException.class, HandlerMethodValidationException.class})
@@ -93,12 +93,14 @@ public class ApiExceptionHandler {
     public ResponseEntity<ApiError> external(ExternalServiceException ex, HttpServletRequest req) {
         HttpStatus status = ex.getStatus();
         return ResponseEntity.status(status).body(new ApiError(Instant.now(), status.value(), status.getReasonPhrase(),
-                ex.getMessage(), req.getRequestURI(), null, ex.getFallbackUrl()));
+                ex.getMessage(), req.getRequestURI(), null, ex.getFallbackUrl(), ex.getCode()));
     }
 
     @ExceptionHandler(ApiException.class)
     public ResponseEntity<ApiError> api(ApiException ex, HttpServletRequest req) {
-        return build(ex.getStatus(), ex.getMessage(), req);
+        HttpStatus status = ex.getStatus();
+        return ResponseEntity.status(status).body(new ApiError(Instant.now(), status.value(), status.getReasonPhrase(),
+                ex.getMessage(), req.getRequestURI(), null, null, ex.getCode()));
     }
 
     @ExceptionHandler(ResponseStatusException.class)
