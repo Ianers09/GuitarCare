@@ -26,7 +26,8 @@ export function ToastProvider({ children }) {
 
   const api = useMemo(() => ({
     show: push,
-    success: (title, message, extra) => push({ type: "success", title, message, ...extra }),
+    // Successful actions are visible in the UI itself, so they get no pop-up. Only problems are announced.
+    success: () => null,
     error: (title, message, extra) => push({ type: "error", title, message, ...extra }),
     info: (title, message, extra) => push({ type: "info", title, message, ...extra }),
     warning: (title, message, extra) => push({ type: "warning", title, message, ...extra }),

@@ -509,13 +509,15 @@ a.stat:hover .stat-arrow { transform: translate(2px, -2px); color: var(--ink); }
 .sidebar-user { margin-top: auto; }
 .sidebar-user-link { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; padding: 6px; margin: -6px 0 -6px -6px; border-radius: var(--radius); transition: background var(--dur); }
 .sidebar-user-link:hover, .sidebar-user-link.active { background: rgba(255,255,255,.06); }
-.avatar-img { object-fit: cover; padding: 0; background: var(--surface-2); }
+/* Smooth circular photo: background painting is anti-aliased; outer ring instead of a clipped inset */
+.avatar-photo { padding: 0; background-color: #2a2420; background-size: cover; background-position: center; background-repeat: no-repeat; box-shadow: 0 0 0 1px rgba(255,255,255,.14); }
+.photo-picker-btn .avatar-photo { box-shadow: 0 0 0 2px rgba(224,162,90,.55), 0 4px 14px rgba(0,0,0,.35); }
 
 /* Profile picture picker */
 .photo-picker { display: flex; flex-direction: column; align-items: center; gap: 6px; flex: none; }
-.photo-picker-btn { position: relative; padding: 0; border: 0; background: none; border-radius: 50%; overflow: hidden; }
+.photo-picker-btn { position: relative; padding: 0; border: 0; background: none; border-radius: 50%; }
 .photo-picker-btn .avatar { width: 72px; height: 72px; font-size: 28px; }
-.photo-picker-overlay { position: absolute; inset: 0; display: grid; place-items: center; color: #fff; background: rgba(0,0,0,.45); opacity: 0; transition: opacity var(--dur); }
+.photo-picker-overlay { position: absolute; inset: 0; border-radius: 50%; display: grid; place-items: center; color: #fff; background: rgba(0,0,0,.45); opacity: 0; transition: opacity var(--dur); }
 .photo-picker-btn:hover .photo-picker-overlay, .photo-picker-btn:focus-visible .photo-picker-overlay, .photo-picker-btn:disabled .photo-picker-overlay { opacity: 1; }
 .photo-picker-actions { display: flex; gap: 10px; font-size: 12.5px; }
 .link-btn { border: 0; background: none; padding: 0; color: var(--gold); font-weight: 600; font-size: inherit; }
