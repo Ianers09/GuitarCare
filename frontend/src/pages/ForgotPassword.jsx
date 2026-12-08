@@ -48,7 +48,7 @@ export default function ForgotPassword() {
           {error && <div className="alert alert-error shake" role="alert"><span>{error}</span></div>}
           <form className="form" onSubmit={submit} noValidate>
             <Field label="Email" htmlFor="email" error={fieldError}>
-              <input id="email" type="email" autoComplete="email" placeholder="you@example.com" value={email} onChange={(e) => setEmail(e.target.value)} />
+              <input id="email" type="email" autoComplete="email" placeholder="Enter your email address" value={email} onChange={(e) => setEmail(e.target.value)} />
             </Field>
             <button className="btn btn-primary btn-lg btn-block" disabled={busy}>{busy ? <><Spinner light /> Sending…</> : "Send reset link"}</button>
           </form>

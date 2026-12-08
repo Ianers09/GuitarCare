@@ -61,10 +61,10 @@ export default function Login() {
       {error && <div className="alert alert-error shake" role="alert"><span>{error}</span></div>}
       <form className="form" onSubmit={handleSubmit} noValidate>
         <Field label="Email" htmlFor="email" error={errors.email}>
-          <input id="email" name="email" type="text" inputMode="email" autoComplete="username" placeholder="you@example.com" value={form.email} onChange={update} />
+          <input id="email" name="email" type="text" inputMode="email" autoComplete="username" placeholder="Enter your email address" value={form.email} onChange={update} />
         </Field>
         <Field label="Password" htmlFor="password" error={errors.password}>
-          <PasswordInput id="password" name="password" autoComplete="current-password" placeholder="Your password" value={form.password} onChange={update} />
+          <PasswordInput id="password" name="password" autoComplete="current-password" placeholder="Enter your password" value={form.password} onChange={update} />
         </Field>
         <div className="form-row-end"><Link className="link-subtle" to="/forgot-password">Forgot password?</Link></div>
         <button className="btn btn-primary btn-lg btn-block" type="submit" disabled={submitting || loading}>
