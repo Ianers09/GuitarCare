@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { Ban, CalendarDays, CalendarPlus, CheckCircle2, Clock, List, RefreshCw } from "lucide-react";
+import { AlertTriangle, CalendarCheck2, CalendarClock, CalendarPlus, Link2, Link2Off, RefreshCw } from "lucide-react";
 import guitarService from "../services/guitarService";
 import { getApiError } from "../services/api";
 import { EmptyState, Pagination, Skeleton, formatDate } from "../components/ui";
@@ -10,10 +10,10 @@ import { useConfirm, useToast } from "../components/Feedback";
 import useCalendar from "../hooks/useCalendar";
 
 const FILTERS = [
-  { key: "UPCOMING", label: "Upcoming", icon: Clock },
-  { key: "COMPLETED", label: "Completed", icon: CheckCircle2 },
-  { key: "CANCELLED", label: "Cancelled", icon: Ban },
-  { key: "", label: "All", icon: List },
+  { key: "UPCOMING", label: "Upcoming" },
+  { key: "COMPLETED", label: "Completed" },
+  { key: "CANCELLED", label: "Cancelled" },
+  { key: "", label: "All" },
 ];
 
 const CALENDAR_MESSAGES = {
@@ -79,46 +79,47 @@ export default function Schedules() {
 
   return (
     <div className="page">
-      <header className="page-head">
+      <header className="page-head animate-in">
         <div>
-          <h1>Schedules</h1>
-          <p>Planned maintenance. Completing an item adds it to the guitar's service history.</p>
+          <span className="eyebrow">Planning</span>
+          <h1>Maintenance schedules</h1>
+          <p>Plan upcoming care and mark it done when it's finished.</p>
         </div>
-        <button className="btn btn-primary" onClick={() => setModal({})}><CalendarPlus size={15} /> Schedule service</button>
+        <button className="btn btn-primary" onClick={() => setModal({})}><CalendarPlus size={17} /> Schedule service</button>
       </header>
 
       {calendar.status.loaded && (
-        <section className={`integration-card${calendar.status.connected ? " is-connected" : ""}`}>
-          <span className="integration-icon"><CalendarDays size={18} /></span>
+        <section className={`integration-card animate-in${calendar.status.connected ? " is-connected" : ""}`} style={{ "--i": 1 }}>
+          <span className="integration-logo"><CalendarCheck2 size={20} /></span>
           <div>
-            <strong>Google Calendar {calendar.status.connected && <span className="badge badge-success">Connected</span>}</strong>
+            <strong>Google Calendar</strong>
             <p>{calendar.status.connected ? "Connected. Upcoming schedules are added straight to your primary calendar."
               : calendar.status.configured ? "Connect your calendar to add schedules automatically."
               : "Server sync isn't configured, so schedules open as pre-filled Google Calendar events."}</p>
           </div>
           {calendar.status.configured && (calendar.status.connected
-            ? <button className="btn btn-sm btn-ghost" onClick={disconnect}>Disconnect</button>
-            : <button className="btn btn-sm btn-primary" onClick={calendar.connect}>Connect</button>)}
+            ? <button className="btn btn-sm btn-ghost" onClick={disconnect}><Link2Off size={14} /> Disconnect</button>
+            : <button className="btn btn-sm btn-primary" onClick={calendar.connect}><Link2 size={14} /> Connect</button>)}
         </section>
       )}
 
-      <div className="tabs" role="tablist">
+      <div className="segmented segmented-lg animate-in" style={{ "--i": 2 }} role="tablist">
         {FILTERS.map((f) => (
-          <button key={f.key || "all"} role="tab" aria-selected={status === f.key} className={status === f.key ? "active" : ""} onClick={() => setFilter(f.key)}><f.icon size={14} /> {f.label}</button>
+          <button key={f.key || "all"} role="tab" aria-selected={status === f.key} className={status === f.key ? "active" : ""} onClick={() => setFilter(f.key)}>{f.label}</button>
         ))}
       </div>
 
-      {error && <div className="alert alert-error"><span>{error}</span><button className="btn btn-sm" onClick={load}><RefreshCw size={13} /> Retry</button></div>}
+      {error && <div className="alert alert-error"><AlertTriangle size={16} /><span>{error}</span><button className="btn btn-sm btn-ghost" onClick={load}><RefreshCw size={14} /> Retry</button></div>}
 
       <section className="panel" key={status}>
         {loading && !data ? (
           <div className="list-skeleton">{[0, 1, 2].map((i) => <Skeleton key={i} height={64} radius={14} />)}</div>
         ) : data?.content.length === 0 ? (
-          <EmptyState title={status === "UPCOMING" ? "Nothing scheduled" : "Nothing here"}
-            message={status === "UPCOMING" ? "There is no upcoming maintenance." : "No schedules with this status."}
-            action={status === "UPCOMING" ? <button className="btn btn-sm" onClick={() => setModal({})}><CalendarPlus size={14} /> Schedule service</button> : null} />
+          <EmptyState icon={CalendarClock} title={status === "UPCOMING" ? "Nothing coming up" : "No schedules here"}
+            message={status === "UPCOMING" ? "Schedule the next setup or string change so it doesn't slip." : "Schedules will appear here as you complete or cancel them."}
+            action={status === "UPCOMING" ? <button className="btn btn-primary btn-sm" onClick={() => setModal({})}><CalendarPlus size={15} /> Schedule service</button> : null} />
         ) : (
-          <ul className={`schedule-list stagger${loading ? " is-refreshing" : ""}`}>
+          <ul className={`schedule-list${loading ? " is-refreshing" : ""}`}>
             {data?.content.map((s, i) => (
               <ScheduleRow key={s.id} s={s} i={i} showGuitar busy={busyId === s.id} calendar={calendar}
                 onComplete={() => complete(s)} onEdit={() => setModal({ schedule: s })} onDelete={() => remove(s)} onSynced={load} />

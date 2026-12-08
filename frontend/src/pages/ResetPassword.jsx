@@ -41,7 +41,7 @@ export default function ResetPassword() {
   const set = (name) => (e) => { setForm((f) => ({ ...f, [name]: e.target.value })); setErrors((x) => ({ ...x, [name]: undefined })); };
 
   return (
-    <AuthLayout title="Set a new password" subtitle={null}
+    <AuthLayout title="Choose a new password" subtitle="Pick something strong that you don't use elsewhere."
       footer={<Link to="/login" className="inline-link"><ArrowLeft size={15} /> Back to sign in</Link>}>
       {error && <div className="alert alert-error" role="alert"><span>{error} {!token && <Link to="/forgot-password">Request a link</Link>}</span></div>}
       <form className="form" onSubmit={submit} noValidate>

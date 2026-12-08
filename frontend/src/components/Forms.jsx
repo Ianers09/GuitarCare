@@ -4,7 +4,6 @@ import { Modal, useToast } from "./Feedback";
 import ImageUpload from "./ImageUpload";
 import { Field, Spinner, todayIso } from "./ui";
 import guitarService, { ACTIVITY_TYPES, GUITAR_TYPES } from "../services/guitarService";
-import { activityMeta } from "../services/activity";
 import { getApiError, getFieldErrors } from "../services/api";
 
 function useSubmit(onDone) {
@@ -60,12 +59,12 @@ export function GuitarFormModal({ open, guitar, onClose, onSaved }) {
     if (Object.keys(next).length) { s.setErrors(next); return; }
     const payload = { ...form, brand: form.brand.trim(), model: form.model.trim(), purchaseDate: form.purchaseDate || null, photoUrl: form.photoUrl || null };
     s.run(() => (guitar ? guitarService.updateGuitar(guitar.id, payload) : guitarService.createGuitar(payload)),
-      guitar ? { title: "Changes saved", message: `${payload.brand} ${payload.model} was updated.` } : { title: "Guitar added", message: `${payload.brand} ${payload.model} was added.` });
+      guitar ? { title: "Guitar updated", message: `${payload.brand} ${payload.model} was saved.` } : { title: "Guitar added", message: `${payload.brand} ${payload.model} joined your collection.` });
   }
 
   return (
     <Modal open={open} onClose={onClose} busy={s.busy || uploading} icon={Guitar} size="lg"
-      title={guitar ? "Edit guitar" : "Add a guitar"} subtitle={null}
+      title={guitar ? "Edit guitar" : "Add a guitar"} subtitle="Basic details and an optional photo."
       footer={<>
         <button type="button" className="btn btn-ghost" onClick={onClose} disabled={s.busy}>Cancel</button>
         <button type="submit" form="guitar-form" className="btn btn-primary" disabled={s.busy || uploading}>
@@ -79,7 +78,7 @@ export function GuitarFormModal({ open, guitar, onClose, onSaved }) {
             <input id="g-brand" placeholder="Fender" maxLength={100} value={form.brand} onChange={set("brand")} />
           </Field>
           <Field label="Model" htmlFor="g-model" error={s.errors.model}>
-            <input id="g-model" placeholder="Stratocaster" maxLength={120} value={form.model} onChange={set("model")} />
+            <input id="g-model" placeholder="American Professional II" maxLength={120} value={form.model} onChange={set("model")} />
           </Field>
           <div className="span-2"><Field label="Type" htmlFor="g-type" error={s.errors.type}>
             <div className="segmented" role="radiogroup" aria-label="Guitar type">
@@ -92,7 +91,7 @@ export function GuitarFormModal({ open, guitar, onClose, onSaved }) {
             <input id="g-date" type="date" max={todayIso()} value={form.purchaseDate} onChange={set("purchaseDate")} />
           </Field>
         </div>
-        <ImageUpload value={form.photoUrl} onChange={(url) => setForm((f) => ({ ...f, photoUrl: url }))} onBusyChange={setUploading} label="Photo" />
+        <ImageUpload value={form.photoUrl} onChange={(url) => setForm((f) => ({ ...f, photoUrl: url }))} onBusyChange={setUploading} label="Guitar photo" />
         {s.errors.photoUrl && <p className="field-error">{s.errors.photoUrl}</p>}
       </form>
     </Modal>
@@ -125,12 +124,12 @@ export function RecordFormModal({ open, guitar, record, onClose, onSaved }) {
     if (Object.keys(next).length) { s.setErrors(next); return; }
     const payload = { ...form, notes: form.notes.trim() || null, photoUrl: form.photoUrl || null };
     s.run(() => (record ? guitarService.updateRecord(record.id, payload) : guitarService.createRecord(guitar.id, payload)),
-      { title: record ? "Record updated" : "Service logged", message: `${payload.activityType} on ${payload.activityDate}.` });
+      { title: record ? "Record updated" : "Maintenance logged", message: `${payload.activityType} on ${payload.activityDate}.` });
   }
 
   return (
     <Modal open={open} onClose={onClose} busy={s.busy || uploading} icon={Wrench} size="lg"
-      title={record ? "Edit service record" : "Log service"} subtitle={guitar ? `${guitar.brand} ${guitar.model}` : record?.guitarName}
+      title={record ? "Edit maintenance record" : "Log maintenance"} subtitle={guitar ? `${guitar.brand} ${guitar.model}` : record?.guitarName}
       footer={<>
         <button type="button" className="btn btn-ghost" onClick={onClose} disabled={s.busy}>Cancel</button>
         <button type="submit" form="record-form" className="btn btn-primary" disabled={s.busy || uploading}>
@@ -142,9 +141,7 @@ export function RecordFormModal({ open, guitar, record, onClose, onSaved }) {
         <Field label="Activity" error={s.errors.activityType}>
           <div className="chip-grid">
             {ACTIVITY_TYPES.map((a) => (
-              <button type="button" key={a} className={`chip chip-act act-${activityMeta(a).tone}${form.activityType === a ? " active" : ""}`} onClick={() => setForm((f) => ({ ...f, activityType: a }))}>
-                {(() => { const Icon = activityMeta(a).icon; return <Icon size={14} />; })()} {a}
-              </button>
+              <button type="button" key={a} className={`chip${form.activityType === a ? " active" : ""}`} onClick={() => setForm((f) => ({ ...f, activityType: a }))}>{a}</button>
             ))}
           </div>
         </Field>
@@ -152,9 +149,9 @@ export function RecordFormModal({ open, guitar, record, onClose, onSaved }) {
           <input id="r-date" type="date" max={todayIso()} min={guitar?.purchaseDate || undefined} value={form.activityDate || ""} onChange={set("activityDate")} />
         </Field>
         <Field label="Notes" htmlFor="r-notes" error={s.errors.notes} optional hint={`${(form.notes || "").length}/2000`}>
-          <textarea id="r-notes" rows={3} maxLength={2000} placeholder="Strings used, adjustments made, parts replaced…" value={form.notes || ""} onChange={set("notes")} />
+          <textarea id="r-notes" rows={3} maxLength={2000} placeholder="e.g. D'Addario 10–46, adjusted truss rod a quarter turn" value={form.notes || ""} onChange={set("notes")} />
         </Field>
-        <ImageUpload value={form.photoUrl} onChange={(url) => setForm((f) => ({ ...f, photoUrl: url }))} onBusyChange={setUploading} label="Photo" />
+        <ImageUpload value={form.photoUrl} onChange={(url) => setForm((f) => ({ ...f, photoUrl: url }))} onBusyChange={setUploading} label="Photo of the work" />
       </form>
     </Modal>
   );

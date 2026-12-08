@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { CheckCircle2, ImagePlus, RefreshCw, Trash2 } from "lucide-react";
+import { CheckCircle2, CloudUpload, ImagePlus, RefreshCw, Trash2 } from "lucide-react";
 import guitarService from "../services/guitarService";
 import { getApiError } from "../services/api";
 import { useToast } from "./Feedback";
@@ -79,7 +79,7 @@ export default function ImageUpload({ value, onChange, onBusyChange, label = "Ph
             )}
             {!busy && (
               <div className="dropzone-actions">
-                <span className="upload-done"><CheckCircle2 size={13} /> Uploaded</span>
+                <span className="upload-done"><CheckCircle2 size={14} /> Ready</span>
                 <button type="button" className="chip-btn" onClick={(e) => { e.stopPropagation(); input.current?.click(); }}><RefreshCw size={14} /> Replace</button>
                 <button type="button" className="chip-btn chip-danger" onClick={(e) => { e.stopPropagation(); onChange(""); }}><Trash2 size={14} /> Remove</button>
               </div>
@@ -87,8 +87,8 @@ export default function ImageUpload({ value, onChange, onBusyChange, label = "Ph
           </div>
         ) : (
           <div className="dropzone-empty">
-            <ImagePlus size={20} className="dropzone-icon" />
-            <strong>{dragging ? "Drop the image to upload" : <>Drop an image here or <u>browse</u></>}</strong>
+            <span className="dropzone-icon">{dragging ? <CloudUpload size={22} /> : <ImagePlus size={22} />}</span>
+            <strong>{dragging ? "Drop to upload" : "Drag a photo here, or click to browse"}</strong>
             <span>JPG, PNG or WEBP · up to 5 MB</span>
           </div>
         )}

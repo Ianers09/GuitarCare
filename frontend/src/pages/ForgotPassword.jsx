@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, MailCheck } from "lucide-react";
 import AuthLayout from "../components/AuthLayout";
 import { Field, Spinner } from "../components/ui";
 import authService from "../services/authService";
@@ -32,12 +32,13 @@ export default function ForgotPassword() {
 
   return (
     <AuthLayout
-      title={sent ? "Check your email" : "Reset password"}
-      subtitle={sent ? null : "Enter the email address for your account and we'll send you a reset link."}
+      title={sent ? "Check your inbox" : "Reset your password"}
+      subtitle={sent ? null : "Enter the email you signed up with and we'll send a secure, single-use reset link."}
       footer={<Link to="/login" className="inline-link"><ArrowLeft size={15} /> Back to sign in</Link>}
     >
       {sent ? (
-        <div className="success-panel">
+        <div className="success-panel animate-in">
+          <span className="success-icon"><MailCheck size={26} /></span>
           <p>{sent}</p>
           <p className="muted small">The link expires in 30 minutes. In local development without SMTP, the link is printed in the backend terminal.</p>
         </div>
