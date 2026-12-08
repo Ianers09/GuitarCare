@@ -152,14 +152,27 @@ export function todayIso() {
   return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
 }
 
+/** Cloudinary serves a face-aware square crop at 3x the display size, so the circle stays sharp on any screen. */
+function avatarSource(url, size) {
+  if (!url || !url.includes("res.cloudinary.com/") || !url.includes("/image/upload/")) return url;
+  const px = Math.min(600, Math.round(size * 3));
+  return url.replace("/image/upload/", `/image/upload/c_fill,g_auto,w_${px},h_${px},q_auto,f_auto/`);
+}
+
 /** Profile picture with the user's initial as a fallback (also used if the image fails to load). */
 export function Avatar({ user, size = 36, className = "" }) {
   const [failedSrc, setFailedSrc] = useState(null);
-  const src = user?.avatarUrl;
+  const src = avatarSource(user?.avatarUrl, size);
   const initial = (user?.fullName || "?").trim().charAt(0).toUpperCase();
   const style = { width: size, height: size, fontSize: Math.round(size * 0.4) };
   if (src && failedSrc !== src) {
-    return <img className={`avatar avatar-img ${className}`} style={style} src={src} alt="" onError={() => setFailedSrc(src)} />;
+    // Painted as a background (not a clipped <img>) so the browser anti-aliases the circle edge.
+    return (
+      <span className={`avatar avatar-photo ${className}`} role="img" aria-label={user?.fullName || "Profile picture"}
+        style={{ ...style, backgroundImage: `url("${src}")` }}>
+        <img src={src} alt="" style={{ display: "none" }} onError={() => setFailedSrc(src)} />
+      </span>
+    );
   }
   return <span className={`avatar ${className}`} style={style} aria-hidden="true">{initial}</span>;
 }
