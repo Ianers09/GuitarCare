@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { Check, ExternalLink, Pencil, Trash2 } from "lucide-react";
+import { Check, ExternalLink, Pencil, Trash2 } from "./icons";
 import { Spinner, StatusBadge, formatDate, relativeDays } from "./ui";
 
 export default function ScheduleRow({ s, i, busy, calendar, onComplete, onEdit, onDelete, onSynced, showGuitar }) {

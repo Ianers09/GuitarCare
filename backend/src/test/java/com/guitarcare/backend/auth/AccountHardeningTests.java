@@ -85,6 +85,28 @@ class AccountHardeningTests {
     }
 
     @Test
+    void profilePictureAcceptsOnlyUploadedImagesAndCanBeRemoved() throws Exception {
+        AppUser user = com.guitarcare.backend.TestSupport.newUser(users);
+        MockHttpSession session = com.guitarcare.backend.TestSupport.sessionFor(user);
+        String cdn = "https://res.cloudinary.com/demo/image/upload/v1/guitarcare/avatar.jpg";
+
+        mvc.perform(put("/api/account/avatar").session(session).with(org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf())
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"avatarUrl\":\"" + cdn + "\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.avatarUrl").value(cdn));
+
+        mvc.perform(put("/api/account/avatar").session(session).with(org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf())
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"avatarUrl\":\"https://evil.example/me.png\"}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.fieldErrors.avatarUrl").exists());
+
+        mvc.perform(put("/api/account/avatar").session(session).with(org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf())
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"avatarUrl\":\"\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.avatarUrl").doesNotExist());
+    }
+
+    @Test
     void sessionForDeletedUserReturns401() throws Exception {
         MockHttpSession session = new MockHttpSession();
         session.setAttribute("GUITARCARE_USER_ID", UUID.randomUUID().toString());

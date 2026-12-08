@@ -1,5 +1,6 @@
 package com.guitarcare.backend.auth;
 
+import com.guitarcare.backend.core.CoreDtos;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
@@ -40,10 +41,14 @@ public final class AuthDtos {
             @Pattern(regexp = "^(?=.*[A-Za-z])(?=.*\\d).+$", message = "New password must contain at least one letter and one number.") String newPassword,
             @NotBlank(message = "Please confirm the new password.") String confirmPassword) {}
 
+    /** Profile picture must be an image uploaded through GuitarCare (Cloudinary or local storage). Empty removes it. */
+    public record AvatarRequest(
+            @Size(max = 1000) @Pattern(regexp = CoreDtos.PHOTO_URL_PATTERN, message = "Upload the picture through GuitarCare.") String avatarUrl) {}
+
     /** Public view of a user: never includes the password hash. */
-    public record UserResponse(UUID id, String fullName, String email, String role, Instant createdAt) {
+    public record UserResponse(UUID id, String fullName, String email, String role, String avatarUrl, Instant createdAt) {
         public static UserResponse from(AppUser user) {
-            return new UserResponse(user.getId(), user.getFullName(), user.getEmail(), user.getRole(), user.getCreatedAt());
+            return new UserResponse(user.getId(), user.getFullName(), user.getEmail(), user.getRole(), user.getAvatarUrl(), user.getCreatedAt());
         }
     }
 

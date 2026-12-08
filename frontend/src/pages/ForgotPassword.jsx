@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowLeft, MailCheck } from "lucide-react";
+import { ArrowLeft, MailCheck } from "../components/icons";
 import AuthLayout from "../components/AuthLayout";
 import { Field, Spinner } from "../components/ui";
 import authService from "../services/authService";

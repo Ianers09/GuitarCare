@@ -1,12 +1,63 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { KeyRound, Mail, UserRound } from "lucide-react";
+import { Camera, KeyRound, Mail, UserRound } from "../components/icons";
+import guitarService from "../services/guitarService";
 import { useAuth } from "../context/AuthContext";
 import authService from "../services/authService";
 import { getApiError, getFieldErrors } from "../services/api";
-import { Field, PasswordInput, Skeleton, Spinner, StrengthMeter } from "../components/ui";
+import { Avatar, Field, PasswordInput, Skeleton, Spinner, StrengthMeter } from "../components/ui";
 import { useToast } from "../components/Feedback";
 import { validatePassword } from "../services/validation";
+
+const PHOTO_TYPES = ["image/jpeg", "image/png", "image/webp"];
+
+function ProfilePhoto({ user, onChange }) {
+  const toast = useToast();
+  const input = useRef(null);
+  const [busy, setBusy] = useState(false);
+
+  async function choose(file) {
+    if (!file || busy) return;
+    if (!PHOTO_TYPES.includes(file.type)) { toast.error("Can't use that file", "Choose a JPG, PNG or WEBP image."); return; }
+    if (file.size > 5 * 1024 * 1024) { toast.error("Image too large", "Profile pictures must be 5 MB or smaller."); return; }
+    setBusy(true);
+    try {
+      const uploaded = await guitarService.uploadImage(file);
+      onChange(await authService.updateAvatar(uploaded.secureUrl));
+      toast.success("Profile picture updated");
+    } catch (err) {
+      toast.error("Couldn't update picture", getApiError(err));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function remove() {
+    setBusy(true);
+    try {
+      onChange(await authService.updateAvatar(""));
+      toast.success("Profile picture removed");
+    } catch (err) {
+      toast.error("Couldn't remove picture", getApiError(err));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="photo-picker">
+      <button type="button" className="photo-picker-btn" onClick={() => input.current?.click()} disabled={busy} title="Change profile picture">
+        <Avatar user={user} size={72} />
+        <span className="photo-picker-overlay">{busy ? <Spinner light /> : <Camera size={18} />}</span>
+      </button>
+      <div className="photo-picker-actions">
+        <button type="button" className="link-btn" onClick={() => input.current?.click()} disabled={busy}>{user?.avatarUrl ? "Change" : "Add photo"}</button>
+        {user?.avatarUrl && <button type="button" className="link-btn link-btn-muted" onClick={remove} disabled={busy}>Remove</button>}
+      </div>
+      <input ref={input} type="file" accept={PHOTO_TYPES.join(",")} hidden onChange={(e) => { choose(e.target.files?.[0]); e.target.value = ""; }} />
+    </div>
+  );
+}
 
 export default function Profile() {
   const { user, setUser } = useAuth();
@@ -61,17 +112,16 @@ export default function Profile() {
   }
 
   const setPwField = (k) => (e) => { setPw((p) => ({ ...p, [k]: e.target.value })); setPwErrors((x) => ({ ...x, [k]: undefined })); };
-  const initial = (profile?.fullName || user?.fullName || "G").charAt(0).toUpperCase();
   const dirty = profile && fullName.trim() !== profile.fullName;
 
   return (
     <div className="page page-narrow">
       <header className="page-head animate-in">
-        <div><span className="eyebrow">Account</span><h1>Settings</h1><p>Manage your profile and sign-in security.</p></div>
+        <div><h1>Account settings</h1><p>Your profile, picture and password.</p></div>
       </header>
 
       <section className="profile-banner animate-in" style={{ "--i": 1 }}>
-        <span className="avatar avatar-xl">{initial}</span>
+        <ProfilePhoto user={profile || user} onChange={(updated) => { setProfile(updated); setUser(updated); }} />
         <div>
           {profile ? <><h2>{profile.fullName}</h2><p><Mail size={14} /> {profile.email}</p></> : <><Skeleton width={180} height={22} /><Skeleton width={220} style={{ marginTop: 8 }} /></>}
         </div>

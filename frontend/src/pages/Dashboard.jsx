@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { AlertTriangle, ArrowUpRight, CalendarClock, CalendarPlus, Guitar, Plus, RefreshCw, Wrench } from "lucide-react";
+import { AlertTriangle, ArrowUpRight, CalendarClock, CalendarPlus, Guitar, Plus, RefreshCw, Wrench } from "../components/icons";
 import { useAuth } from "../context/AuthContext";
 import guitarService from "../services/guitarService";
 import { getApiError } from "../services/api";

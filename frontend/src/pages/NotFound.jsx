@@ -1,5 +1,5 @@
 import { Link, useNavigate } from "react-router-dom";
-import { ArrowLeft, Home } from "lucide-react";
+import { ArrowLeft, Home } from "../components/icons";
 
 export default function NotFound() {
   const navigate = useNavigate();

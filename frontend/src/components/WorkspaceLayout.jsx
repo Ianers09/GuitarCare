@@ -1,18 +1,17 @@
 import { useState } from "react";
 import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
-import { CalendarClock, Guitar, LayoutDashboard, LogOut, Settings } from "lucide-react";
+import { CalendarClock, Guitar, LayoutDashboard, LogOut, UserRound } from "./icons";
 import { useAuth } from "../context/AuthContext";
 import { useConfirm } from "./Feedback";
-import { Spinner } from "./ui";
+import { Avatar, Spinner } from "./ui";
 
 const LINKS = [
   { to: "/dashboard", label: "Overview", icon: LayoutDashboard },
   { to: "/guitars", label: "Collection", icon: Guitar },
   { to: "/schedules", label: "Schedules", icon: CalendarClock },
-  { to: "/profile", label: "Account", icon: Settings },
 ];
 
-const TITLES = { "/dashboard": "Overview", "/guitars": "Collection", "/schedules": "Schedules", "/profile": "Account" };
+const TITLES = { "/dashboard": "Overview", "/guitars": "Collection", "/schedules": "Schedules", "/profile": "Account settings" };
 
 export function BrandMark({ size = 34 }) {
   return (
@@ -31,11 +30,10 @@ export default function WorkspaceLayout() {
   const location = useLocation();
   const confirm = useConfirm();
   const [signingOut, setSigningOut] = useState(false);
-  const initial = (user?.fullName || "G").trim().charAt(0).toUpperCase();
   const section = Object.keys(TITLES).find((p) => location.pathname.startsWith(p));
 
   async function handleLogout() {
-    const ok = await confirm({ title: "Sign out?", message: "You'll need to sign in again to access your collection.", confirmLabel: "Sign out", tone: "neutral" });
+    const ok = await confirm({ title: "Sign out?", message: "You'll need to sign in again to see your guitars.", confirmLabel: "Sign out", tone: "neutral" });
     if (!ok) return;
     setSigningOut(true);
     try { await logout(); } finally { navigate("/login", { replace: true }); }
@@ -50,18 +48,18 @@ export default function WorkspaceLayout() {
         </NavLink>
 
         <nav className="sidebar-nav" aria-label="Main navigation">
-          <span className="sidebar-label">Workspace</span>
           {LINKS.map(({ to, label, icon: Icon }) => (
             <NavLink key={to} to={to} className={({ isActive }) => `nav-link${isActive ? " active" : ""}`}>
-              <Icon size={18} strokeWidth={1.9} /><span>{label}</span>
+              <Icon size={17} /><span>{label}</span>
             </NavLink>
           ))}
         </nav>
 
-
         <div className="sidebar-user">
-          <span className="avatar">{initial}</span>
-          <span className="sidebar-user-meta"><strong>{user?.fullName}</strong><small>{user?.email}</small></span>
+          <NavLink to="/profile" className={({ isActive }) => `sidebar-user-link${isActive ? " active" : ""}`} title="Account settings">
+            <Avatar user={user} size={36} />
+            <span className="sidebar-user-meta"><strong>{user?.fullName}</strong><small>{user?.email}</small></span>
+          </NavLink>
           <button className="icon-btn icon-btn-night" onClick={handleLogout} disabled={signingOut} aria-label="Sign out" title="Sign out">
             {signingOut ? <Spinner size={15} light /> : <LogOut size={16} />}
           </button>
@@ -70,10 +68,7 @@ export default function WorkspaceLayout() {
 
       <div className="main">
         <header className="topbar">
-          <div className="crumbs"><span>GuitarCare</span><span className="crumb-sep">/</span><strong>{TITLES[section] || "Workspace"}</strong></div>
-          <div className="topbar-right">
-            <button className="avatar avatar-sm" onClick={() => navigate("/profile")} aria-label="Account">{initial}</button>
-          </div>
+          <div className="crumbs"><span>GuitarCare</span><span className="crumb-sep">/</span><strong>{TITLES[section] || "GuitarCare"}</strong></div>
         </header>
         <main className="content" key={location.pathname}>
           <Outlet />
@@ -82,8 +77,9 @@ export default function WorkspaceLayout() {
 
       <nav className="mobile-nav" aria-label="Mobile navigation">
         {LINKS.map(({ to, label, icon: Icon }) => (
-          <NavLink key={to} to={to} className={({ isActive }) => (isActive ? "active" : "")}><Icon size={19} /><span>{label}</span></NavLink>
+          <NavLink key={to} to={to} className={({ isActive }) => (isActive ? "active" : "")}><Icon size={18} /><span>{label}</span></NavLink>
         ))}
+        <NavLink to="/profile" className={({ isActive }) => (isActive ? "active" : "")}><UserRound size={18} /><span>Account</span></NavLink>
       </nav>
     </div>
   );
